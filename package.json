@@ -1,0 +1,37 @@
+{
+  "name": "nhatlee-ramen-house",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others -n API,WEB -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @nhatlee/api",
+    "dev:web": "npm run dev -w @nhatlee/web",
+    "typecheck": "tsc -p apps/api/tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "build": "npm run typecheck && npm run build -w @nhatlee/api && npm run build -w @nhatlee/web",
+    "start": "node apps/api/dist/server.js",
+    "test": "tsx --test apps/api/tests/*.test.ts",
+    "test:ui": "playwright test",
+    "start:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/start-local.ps1",
+    "stop:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/stop-local.ps1",
+    "db:migrate": "tsx apps/api/database/migrate.ts",
+    "db:seed": "tsx apps/api/database/seeds/seed.ts",
+    "setup": "node scripts/setup/local.mjs",
+    "check:structure": "node scripts/setup/structure.mjs --check"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.19.0",
+    "concurrently": "^9.2.1",
+    "prettier": "^3.10.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

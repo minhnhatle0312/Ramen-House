@@ -1,0 +1,59 @@
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  body {
+    background: white !important;
+    color: #111 !important;
+    font-size: 10pt;
+  }
+  .sidebar,
+  .workspace-header,
+  .no-print,
+  .skip-link,
+  .public-header,
+  .public-footer {
+    display: none !important;
+  }
+  .workspace,
+  .workspace-main,
+  .workspace-content {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .receipt {
+    border: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt !important;
+  }
+  .receipt h2 {
+    font-size: 16pt !important;
+  }
+  .receipt h3 {
+    font-size: 11pt !important;
+  }
+  .receipt .notice {
+    border: 1px solid black !important;
+    background: white !important;
+    color: black !important;
+  }
+  a {
+    text-decoration: none !important;
+  }
+  .row {
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+  .invoice-line {
+    break-inside: avoid;
+  }
+  .receipt input {
+    display: none !important;
+  }
+}
