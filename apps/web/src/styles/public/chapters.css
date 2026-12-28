@@ -1,0 +1,427 @@
+﻿/* Public page features */
+.inner-pages[data-page='/omakase'] {
+  --scene: #412218;
+}
+.inner-pages[data-page='/cau-chuyen'] {
+  --scene: #3e3120;
+}
+.inner-pages[data-page='/thanh-vien'] {
+  --scene: #19283d;
+}
+.inner-pages[data-page='/thuc-don'] {
+  --scene: #113531;
+}
+.inner-pages .restaurant-banner {
+  background: linear-gradient(100deg, var(--scene, #182e29), #111913e8), url(/brand/seigaiha.svg);
+}
+.embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.embers i {
+  position: absolute;
+  bottom: -10px;
+  left: 15%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffd6a2;
+  box-shadow: 0 0 10px #ff9529;
+}
+.embers i:nth-child(2n) {
+  left: 49%;
+  animation-delay: -2s;
+}
+.embers i:nth-child(3n) {
+  left: 32%;
+  animation-delay: -5s;
+}
+.embers i:nth-child(4n) {
+  left: 64%;
+  animation-delay: -3s;
+}
+.embers i:nth-child(5n) {
+  left: 77%;
+  animation-delay: -1s;
+}
+.embers i:nth-child(7n) {
+  left: 9%;
+  animation-delay: -6s;
+}
+.inner-pages .chapter {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 24px;
+  margin: 0 0 clamp(26px, 4vw, 60px);
+  background: linear-gradient(135deg, #132d28f5, #1a201eee), url(/brand/seigaiha.svg);
+  color: #fff3dc;
+  box-shadow: 0 14px 35px #3016021c;
+  text-align: left;
+}
+.chapter.counter-guide,
+.story-book .chapter {
+  background: linear-gradient(120deg, #231e17e8, #3d2117f5), url(/brand/seigaiha.svg);
+}
+.chapter-text {
+  padding: clamp(24px, 3.6vw, 54px);
+  align-self: center;
+  min-width: 0;
+}
+.inner-pages .chapter :is(h1, h2) {
+  font: 600 clamp(2rem, 3.6vw, 3.75rem)/1.08 var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 14px 0;
+  color: #fff4df;
+}
+.inner-pages .chapter p {
+  line-height: 1.7;
+  margin: 14px 0;
+  color: #f2e4cd;
+  max-width: 56ch;
+}
+.inner-pages .chapter :is(small, strong) {
+  color: #ffcf92;
+}
+.chapter p a {
+  color: #ffcf92;
+}
+#member-access {
+  scroll-margin-top: 115px;
+}
+.chapter small {
+  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+}
+.chapter-tabs,
+.chapter-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 20px 0;
+}
+.chapter-links {
+  gap: 12px 20px;
+  margin-bottom: 0;
+}
+.inner-pages .chapter .chapter-tabs button,
+.inner-pages .chapter-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  background: transparent;
+  border: 1px solid #ffe8be65;
+  color: #ffefd9;
+  cursor: pointer;
+  border-radius: 28px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 0.87rem;
+  transition:
+    background 0.25s,
+    translate 0.25s;
+}
+.inner-pages .chapter .chapter-tabs button:is(:hover, [aria-pressed='true']) {
+  background: #ffe1af;
+  color: #321e10;
+  border-color: #ffe1af;
+}
+.inner-pages .chapter-links :is(a, button) {
+  border: none;
+  border-radius: 0;
+  color: #ffca84;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  padding: 0;
+  min-height: 36px;
+}
+.chapter-links :is(a, button):hover {
+  translate: 0 -3px;
+}
+.chapter-art,
+.visit-photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 330px;
+  isolation: isolate;
+}
+.chapter-art img,
+.visit-photo img,
+.public-site .chapter-art .dish-zoom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.chapter-art:after,
+.visit-photo:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #100c0855, transparent 38%);
+}
+.chapter-art .dish-zoom > span {
+  left: auto;
+  right: 16px;
+}
+.vapor,
+.rain {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.vapor i {
+  position: absolute;
+  left: 30%;
+  bottom: 50%;
+  width: 22%;
+  height: 45%;
+  background: radial-gradient(ellipse at 25% 55%, transparent 38%, #ffe9c680 49%, transparent 64%);
+  filter: blur(8px);
+  opacity: 0.45;
+}
+.vapor i:nth-child(2) {
+  left: 43%;
+  animation-delay: -2s;
+}
+.vapor i:nth-child(3) {
+  left: 58%;
+  animation-delay: -3s;
+}
+.rain {
+  inset: -80px;
+  opacity: 0.32;
+  background: repeating-linear-gradient(
+    107deg,
+    transparent 0 29px,
+    #f6e8cb80 30px,
+    transparent 31px 53px
+  );
+  mask-image: repeating-linear-gradient(180deg, transparent, #000 12px, transparent 26px 75px);
+}
+.quick-taste {
+  flex-basis: 100%;
+}
+.inner-pages .p3-food button.dish-zoom {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.p3-food progress,
+.chapter progress {
+  width: 100%;
+  height: 9px;
+  accent-color: #c96838;
+  display: block;
+  margin: 8px 0;
+}
+.chapter progress {
+  accent-color: #ffca84;
+}
+.chapter.club {
+  background: linear-gradient(110deg, #151f2afa, #19283ddd), url(/brand/seigaiha.svg);
+}
+.pass-stage {
+  display: grid;
+  place-items: center;
+  perspective: 850px;
+  padding: 24px;
+  background: radial-gradient(ellipse, #b0996536, transparent 68%);
+}
+.club-pass {
+  --foil: #894b29;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(100%, 395px);
+  aspect-ratio: 1.67;
+  border-radius: 18px;
+  padding: 7%;
+  border: 1px solid #fff1c181;
+  background:
+    url(/brand/fuji.svg) bottom right/80% auto no-repeat,
+    linear-gradient(120deg, var(--foil), #151c1c);
+  box-shadow: 0 22px 36px #0006;
+  transform: rotateY(-9deg) rotate(-4deg);
+  transition: transform 0.65s;
+}
+.club-pass[data-rank='1'] {
+  --foil: #285f53;
+}
+.club-pass[data-rank='2'] {
+  --foil: #7a5e27;
+}
+.club-pass:hover {
+  transform: rotateY(6deg) rotate(1deg);
+}
+.club-pass strong {
+  font: 600 clamp(2rem, 4vw, 4rem)/1.1 var(--font-display);
+}
+.club-pass:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, #fff5, transparent 65%);
+  translate: -110% 0;
+}
+.story-note {
+  max-width: 760px;
+  margin: auto;
+  text-align: center;
+  line-height: 1.8;
+}
+.story-note video {
+  width: 100%;
+  border-radius: 20px;
+  margin: 20px 0;
+}
+.story-timer {
+  height: 2px;
+  background: #f4bc7e;
+  transform-origin: left;
+  margin-top: 14px;
+}
+.visit-photo {
+  min-height: 210px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+:is(#tim-vi, #lich-quay, #ho-chieu, #tro-ly) {
+  scroll-margin-top: 110px;
+}
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(72px, -300px);
+    opacity: 0;
+  }
+}
+@keyframes scene-photo {
+  from {
+    opacity: 0.52;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pass-flash {
+  to {
+    translate: 110% 0;
+  }
+}
+@keyframes story-read {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes rain-fall {
+  to {
+    transform: translate(-23px, 75px);
+  }
+}
+@keyframes page-rise {
+  from {
+    opacity: 0.48;
+    translate: 0 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .embers i {
+    animation-name: ember-rise;
+    animation-duration: 7s;
+    animation-iteration-count: infinite;
+  }
+  .rain {
+    animation: rain-fall 0.95s linear 5;
+  }
+  .vapor i {
+    animation-name: broth-steam;
+    animation-duration: 4s;
+    animation-iteration-count: infinite;
+  }
+  .chapter-art img,
+  .visit-photo img {
+    animation: scene-photo 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .chapter-change,
+  .inner-pages .banner-copy,
+  .inner-pages .chapter,
+  .inner-pages .desk-form,
+  .counter-seats [aria-pressed='true'],
+  .club-pass {
+    animation: page-rise 0.6s ease-out;
+  }
+  .club-pass:after {
+    animation: pass-flash 2s ease 0.2s 2;
+  }
+  .story-timer {
+    animation: story-read 7s linear;
+  }
+  .inner-pages .restaurant-banner[data-paused='true'] .banner-scene {
+    animation: none;
+  }
+  .inner-pages:has(.restaurant-banner[data-paused='true']) :is(.embers i, .vapor i, .rain),
+  .inner-pages:has(.restaurant-banner[data-paused='true']) .club-pass:after {
+    animation-play-state: paused;
+  }
+  @supports (animation-timeline: view()) {
+    .inner-pages :is(.desk > section, .story-note, .omakase-option, .visit-photo, .stamps span) {
+      animation: page-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .inner-pages .chapter {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 17px;
+  }
+  .chapter-art {
+    min-height: 0;
+    height: clamp(195px, 56vw, 320px);
+    grid-row: 1;
+  }
+  .chapter-text {
+    padding: 22px;
+  }
+  .chapter-tabs,
+  .chapter-links {
+    margin-top: 14px;
+    gap: 8px 12px;
+  }
+  .inner-pages .chapter .chapter-tabs button {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+  }
+  .club-pass {
+    padding: 18px;
+    font-size: 0.85rem;
+  }
+  .pass-stage {
+    padding: 6px 22px 34px;
+  }
+  .chapter small {
+    letter-spacing: 0.06em;
+  }
+}

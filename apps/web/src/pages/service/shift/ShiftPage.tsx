@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../../app/providers/auth';
 import type { Shift } from '@nhatlee/contracts';
 import { useResource, useAction } from '../../../services/api/hooks';
 import { post, money, time } from '../../../services/api/client';
@@ -6,6 +8,7 @@ import { Feedback } from '../../../components/feedback/Feedback';
 import { HandoverPanel } from '../../../features/shift-handover/HandoverPanel';
 import { ShiftSummary } from '../../../features/shift-handover/ShiftSummary';
 export function ShiftPage() {
+  const { user } = useAuth();
   const r = useResource<{ shifts: Shift[] }>('/shifts'),
     a = useAction(),
     key = useRef(crypto.randomUUID());
@@ -18,6 +21,11 @@ export function ShiftPage() {
       <div className="page-heading">
         <p className="eyebrow">BẮT ĐẦU MỘT NGÀY CHỈN CHU</p>
         <h1>Ca làm việc của bạn</h1>
+        {user?.permissions.includes('service.write') && (
+          <Link className="button outline" to="/phuc-vu">
+            Bàn và yêu cầu của khách
+          </Link>
+        )}
       </div>
       <Feedback error={r.error || a.error} message={a.message} loading={r.loading} />
       <section className="card">

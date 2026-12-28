@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useResource, useAction } from '../../../services/api/hooks';
 import { post, time } from '../../../services/api/client';
 import type { FloorData } from '../../../services/api/types';
@@ -13,6 +13,14 @@ interface Reservation {
   status: string;
   version: number;
   notes: string;
+  area_name: string | null;
+  preference: string;
+  ticket: number | null;
+  member_priority?: boolean;
+  offered_at: string | null;
+  offer_until: string | null;
+  wait_ended_at: string | null;
+  created_at: string;
   tables: { id: string; code: string }[];
 }
 const labels: Record<string, string> = {
@@ -31,18 +39,29 @@ export function ReservationsPage() {
     [selected, setSelected] = useState<Reservation | null>(null),
     [tableIds, setTableIds] = useState<string[]>([]),
     [reason, setReason] = useState('');
+  const active = r.data?.reservations.filter((v) => v.ticket && v.status === 'pending') ?? [];
+  const stale =
+    selected &&
+    selected.version !== r.data?.reservations.find((v) => v.id === selected.id)?.version;
   return (
     <>
       <div className="page-heading">
         <p className="eyebrow">LỜI HẸN CỦA KHÁCH</p>
         <h1>Lịch đặt bàn</h1>
+        <Link to="/phuc-vu/omakase">Quản lý suất Omakase</Link>
       </div>
       <Feedback error={r.error || floor.error || a.error} message={a.message} />
+      <p role="status">
+        {active.length} nhóm chờ · {active.filter((v) => v.offer_until).length} nhóm đã được mời
+        nhận bàn
+      </p>
       <div className="filters">
         <label>
           Trạng thái
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="">Tất cả</option>
+            <option value="queue">Đang chờ bàn</option>
+            <option value="history">Lịch sử chờ</option>
             {Object.entries(labels).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
@@ -68,7 +87,15 @@ export function ReservationsPage() {
           </thead>
           <tbody>
             {r.data?.reservations
-              .filter((v) => !filter || v.status === filter)
+              .filter(
+                (v) =>
+                  !filter ||
+                  (filter === 'queue'
+                    ? v.ticket && v.status === 'pending'
+                    : filter === 'history'
+                      ? !!v.ticket
+                      : v.status === filter),
+              )
               .map((v) => (
                 <tr key={v.id}>
                   <td>{time(v.start_at)}</td>
@@ -78,7 +105,15 @@ export function ReservationsPage() {
                   </td>
                   <td>{v.contact}</td>
                   <td>{v.tables.map((t) => t.code).join(', ') || 'Chưa xếp'}</td>
-                  <td>{labels[v.status]}</td>
+                  <td>
+                    {v.member_priority && <strong>Ưu tiên thành viên · </strong>}
+                    {v.ticket ? '#' + v.ticket + ' · ' : ''}
+                    {v.ticket && v.status === 'pending'
+                      ? v.offer_until
+                        ? 'Mời đến ' + time(v.offer_until)
+                        : 'Chờ bàn'
+                      : labels[v.status]}
+                  </td>
                   <td>
                     <button
                       className="button small-button"
@@ -95,7 +130,12 @@ export function ReservationsPage() {
           </tbody>
         </table>
       </div>
-      {selected && (
+      {stale && (
+        <p role="alert" className="notice">
+          Lịch vừa thay đổi. Chọn lại dòng để xem thông tin mới.
+        </p>
+      )}
+      {selected && !stale && (
         <section className="card">
           <div className="row between">
             <h2>
@@ -105,6 +145,19 @@ export function ReservationsPage() {
               Đóng
             </button>
           </div>
+          <p>
+            {selected.area_name || 'Mọi khu vực'} ·{' '}
+            {({ window: 'Cửa sổ', private: 'Riêng tư', counter: 'Quầy' } as Record<string, string>)[
+              selected.preference
+            ] || 'Mọi vị trí'}
+          </p>
+          {selected.ticket && (
+            <p>
+              Lượt #{selected.ticket} · Vào hàng {time(selected.created_at)}{' '}
+              {selected.offered_at && ' · Mời lúc ' + time(selected.offered_at)}{' '}
+              {selected.wait_ended_at && ' · Kết thúc ' + time(selected.wait_ended_at)}
+            </p>
+          )}
           <p>{selected.notes || 'Không có yêu cầu đặc biệt.'}</p>
           <div className="pills">
             {floor.data?.tables
@@ -135,7 +188,11 @@ export function ReservationsPage() {
               <>
                 <button
                   className="button"
-                  disabled={a.busy || !tableIds.length}
+                  disabled={
+                    a.busy ||
+                    !tableIds.length ||
+                    (!!selected.ticket && selected.status === 'pending')
+                  }
                   onClick={() =>
                     void a.run(async () => {
                       await post(`/reservations/${selected.id}/confirm`, {
@@ -179,6 +236,7 @@ export function ReservationsPage() {
                     void a.run(async () => {
                       await post(`/reservations/${selected.id}/status`, {
                         status: 'cancelled',
+                        expectedVersion: selected.version,
                         reason,
                       });
                       setSelected(null);
@@ -195,6 +253,7 @@ export function ReservationsPage() {
                     void a.run(async () => {
                       await post(`/reservations/${selected.id}/status`, {
                         status: 'no_show',
+                        expectedVersion: selected.version,
                         reason,
                       });
                       setSelected(null);

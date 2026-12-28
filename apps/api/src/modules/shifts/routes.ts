@@ -91,14 +91,10 @@ export function shiftRoutes(db: Database) {
             'Còn bàn hoặc món đang phụ trách. Hoàn tất hoặc bàn giao trước khi đóng ca.',
           );
         const [cash] = await tx.query(
-          "SELECT COALESCE(sum(amount),0) AS total FROM payments WHERE shift_id=$1 AND method='cash'",
+          "SELECT COALESCE(sum(amount),0) AS total FROM register_entries WHERE shift_id=$1 AND method='cash'",
           [id],
         );
-        const [refund] = await tx.query(
-          'SELECT COALESCE(sum(a.amount),0) AS total FROM invoice_adjustments a JOIN invoices i ON i.id=a.invoice_id WHERE a.shift_id=$1 AND NOT i.is_simulated',
-          [id],
-        );
-        const expected = Number(shift.opening_cash) + Number(cash?.total) - Number(refund?.total);
+        const expected = Number(shift.opening_cash) + Number(cash?.total);
         if (expected !== input.countedCash && input.reason.length < 3)
           throw new AppError(422, 'VARIANCE_REASON_REQUIRED', 'Cần ghi lý do chênh lệch tiền mặt.');
         const [closed] = await tx.query(
@@ -119,6 +115,11 @@ export function shiftRoutes(db: Database) {
           { countedCash: input.countedCash },
           input.reason,
         );
+        const released = await tx.query(
+          "UPDATE service_requests SET status='waiting',claimed_by=NULL,claimed_at=NULL WHERE claimed_by=$1 AND status='working' RETURNING session_id",
+          [req.user.id],
+        );
+        for (const item of released) await emit(tx, 'service.changed', String(item.session_id), {});
         await emit(tx, 'shift.closed', id, { userId: req.user.id });
         return { shift: closed };
       },

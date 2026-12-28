@@ -1,0 +1,41 @@
+databases:
+  - name: nhatlee-db
+    databaseName: nhatlee
+    user: nhatlee
+    plan: free
+    region: singapore
+    ipAllowList: []
+services:
+  - type: web
+    name: nhatlee-ramen
+    branch: update_1
+    region: singapore
+    runtime: node
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build -w @nhatlee/api && npm run build -w @nhatlee/web
+    startCommand: node apps/api/dist/release.js && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: SESSION_HOURS
+        value: "8"
+      - key: DATABASE_DRIVER
+        value: postgres
+      - key: RENDER_INTERNAL_DB
+        fromDatabase:
+          name: nhatlee-db
+          property: connectionString
+      - key: MFA_SECRET
+        generateValue: true
+      - key: INITIAL_MENU
+        value: sample
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

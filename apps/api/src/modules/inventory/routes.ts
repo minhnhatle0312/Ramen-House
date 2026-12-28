@@ -15,7 +15,7 @@ export function inventoryRoutes(db: Database) {
   r.get('/', async (_req, res) =>
     res.json({
       ingredients: await db.query(
-        'SELECT *,on_hand-held AS available FROM ingredients ORDER BY name',
+        'SELECT i.*,u.on_hand-u.held AS available FROM ingredients i JOIN usable_inventory u ON u.id=i.id ORDER BY i.name',
       ),
       movements: await db.query(
         'SELECT m.*,i.name,i.unit,u.display_name AS actor_name FROM stock_movements m JOIN ingredients i ON i.id=m.ingredient_id JOIN users u ON u.id=m.actor_id ORDER BY m.created_at DESC LIMIT 100',
@@ -45,6 +45,7 @@ export function inventoryRoutes(db: Database) {
     const i = z
       .object({
         ingredientId: idSchema,
+        revision: z.number().int().optional(),
         kind: z.enum(['receipt', 'waste', 'stocktake']),
         quantity: z.number().min(0).max(1e9),
         reason: z.string().trim().min(3).max(500),
@@ -61,6 +62,12 @@ export function inventoryRoutes(db: Database) {
           i.ingredientId,
         ]);
         if (!old) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy nguyên liệu.');
+        if (i.kind === 'stocktake' && i.revision !== old.revision)
+          throw new AppError(
+            409,
+            'VERSION_CONFLICT',
+            'Tồn kho đã thay đổi. Chọn lại nguyên liệu để kiểm kê.',
+          );
         const delta =
           i.kind === 'stocktake'
             ? i.quantity - Number(old.on_hand)

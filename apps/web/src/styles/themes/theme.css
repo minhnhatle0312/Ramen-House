@@ -1,56 +1,81 @@
-:root {
+/* Tokyo Neo-Zen · Kyoto Morning / Midnight Tokyo */
+:root,
+[data-dining-theme] {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f5f0, #090b0d);
+  --secondary: light-dark(#edeae2, #111518);
+  --surface: light-dark(#ffffff, #181d21);
+  --text: light-dark(#191c1b, #f6f1e7);
+  --muted: light-dark(#625f59, #a3a8ad);
+  --border: light-dark(#ddd9ce, #30363b);
+  --accent: light-dark(#b43832, #e63946);
+  --gold: light-dark(#a47c48, #d6b57c);
+  --jade: light-dark(#344c3d, #63d6bd);
+  --night: light-dark(#182720, #090b0d);
+  --glow: light-dark(#ffcb91, #d6b57c);
+  --action: light-dark(var(--accent), color-mix(in srgb, var(--accent) 80%, black));
+  --accent-text: light-dark(var(--accent), color-mix(in srgb, var(--accent) 65%, white));
+  --notice: var(--secondary);
+  --badge: var(--secondary);
+  --error-bg: light-dark(#fce9e5, #422329);
+  --error: light-dark(#902723, #ffc4bf);
+  --paper: var(--bg);
+  --ink: var(--text);
+  --serving: color-mix(in srgb, var(--jade) 12%, var(--surface));
+  --cleaning: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  --board: var(--secondary);
+}
+:root[data-theme='light'],
+[data-dining-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'],
+[data-dining-theme='dark'] { color-scheme: dark; }
+
+[data-dining-theme='sakura'] {
   color-scheme: light;
-  --bg: #f3f3ed;
-  --surface: #fffef9;
-  --text: #2e3329;
-  --muted: #73776b;
-  --border: #e0e2d7;
-  --accent: #9b492f;
-  --notice: #ececdf;
-  --error-bg: #f9e8e2;
-  --error: #903c2e;
-  --badge: #eeefe6;
-  --paper: #f5f0e6;
-  --ink: #303023;
-  --serving: #ecf0e5;
-  --cleaning: #f6eddb;
-  --board: #e9ece2;
+  --bg: #fff6f7;
+  --secondary: #f8e4e8;
+  --accent: #a33158;
+  --night: #35222f;
+  --glow: #ffc4da;
+  --gold: #b6657c;
 }
-:root[data-theme='dark'] {
+[data-dining-theme='matsuri'] {
   color-scheme: dark;
-  --bg: #191e18;
-  --surface: #242b22;
-  --text: #e1e6d9;
-  --muted: #a4ae9a;
-  --border: #3b4436;
-  --accent: #ac593a;
-  --notice: #303a29;
-  --error-bg: #422a24;
-  --error: #f1ac94;
-  --badge: #394332;
-  --paper: #20261d;
-  --ink: #e4e4d4;
-  --serving: #2b3925;
-  --cleaning: #393322;
-  --board: #20271d;
+  --bg: #091326;
+  --secondary: #10203a;
+  --surface: #162845;
+  --accent: #ff6646;
+  --action: #b83a21;
+  --night: #0b1833;
+  --glow: #ffd084;
+  --gold: #ffa353;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] {
-    color-scheme: dark;
-    --bg: #191e18;
-    --surface: #242b22;
-    --text: #e1e6d9;
-    --muted: #a4ae9a;
-    --border: #3b4436;
-    --accent: #ac593a;
-    --notice: #303a29;
-    --error-bg: #422a24;
-    --error: #f1ac94;
-    --badge: #394332;
-    --paper: #20261d;
-    --ink: #e4e4d4;
-    --serving: #2b3925;
-    --cleaning: #393322;
-    --board: #20271d;
-  }
+[data-dining-theme='autumn'] {
+  color-scheme: light;
+  --bg: #fcf2df;
+  --secondary: #f4e1bf;
+  --surface: #fffbf3;
+  --accent: #a13b16;
+  --night: #311d16;
+  --glow: #ffb867;
+  --gold: #a15c12;
+}
+[data-dining-theme='winter'] {
+  color-scheme: light;
+  --bg: #eff6fa;
+  --secondary: #daeaf2;
+  --accent: #275d81;
+  --night: #112536;
+  --glow: #bceaff;
+  --gold: #437697;
+}
+[data-dining-theme='classic'] {
+  color-scheme: light;
+  --bg: #f5eedc;
+  --secondary: #eae1ca;
+  --surface: #fffaf0;
+  --accent: #8e3021;
+  --night: #192d27;
+  --glow: #edcf95;
+  --gold: #92703c;
 }

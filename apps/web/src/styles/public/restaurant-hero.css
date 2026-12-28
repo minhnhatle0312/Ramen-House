@@ -1,47 +1,57 @@
-/* The miniature restaurant sits behind the introduction, never over its controls. */
+/* The miniature stays in its own grid cell so longer copy cannot cover the diners. */
 .cinematic-hero {
   isolation: isolate;
   max-width: none;
-  grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.3fr);
   background: #17221f;
-  color: #fff0d8;
   overflow: hidden;
+  color: #fff0d8;
+  grid-template-columns: 37% minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
 }
-.hero-restaurant-background {
-  position: absolute;
-  inset: 0 0 88px 22%;
-  z-index: -2;
-}
-.restaurant-scene,
-.restaurant-canvas {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-.restaurant-canvas canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.cinematic-hero::before {
+.cinematic-hero::before,
+.cinematic-hero::after {
   content: '';
   position: absolute;
-  inset: 0;
   pointer-events: none;
   z-index: -1;
-  background:
-    linear-gradient(90deg, #17221f 5%, #17221ff5 27%, #17221f90 43%, transparent 61%),
-    linear-gradient(0deg, #17221f 8%, transparent 35%);
+}
+.cinematic-hero::before {
+  inset: 0;
+  background: url(/brand/seigaiha.svg);
+  opacity: 0.12;
+  mask-image: linear-gradient(115deg, black, transparent 38%, transparent 75%, black);
+}
+.cinematic-hero::after {
+  left: 0;
+  bottom: 86px;
+  width: 39%;
+  aspect-ratio: 600/220;
+  background: url(/brand/fuji.svg) left bottom/contain no-repeat;
+  opacity: 0.64;
+}
+.hero-restaurant-background {
+  position: relative;
+  grid-area: 2/2;
+  min-height: clamp(380px, 34vw, 585px);
+  margin: -32px 0 -65px -5%;
+  mask-image: linear-gradient(to bottom, transparent, black 10%, black 82%, transparent);
+}
+.restaurant-scene,
+.restaurant-canvas,
+.restaurant-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .cinematic-hero .editorial-copy {
-  min-height: 720px;
-  padding: 100px 1.5vw 60px 5vw;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  grid-area: 1/1/4/2;
+  padding: 64px 0 clamp(145px, 12vw, 220px) 5vw;
+  z-index: 1;
 }
 .cinematic-hero .editorial-copy h1 {
-  font-size: clamp(5rem, 7.3vw, 8rem);
+  font-size: clamp(4rem, 7.3vw, 8rem);
   color: #fff0d8;
   text-shadow: 0 3px 30px #17221f;
 }
@@ -51,11 +61,13 @@
 }
 .cinematic-hero .editorial-copy .eyebrow {
   color: #ddcbb0;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   letter-spacing: 0.16em;
 }
 .cinematic-hero .tiny-seal {
-  color: #efaa7f;
+  color: #fff2da;
+  background: #b9402c;
+  transform: rotate(-6deg);
   border-color: #c07b59;
 }
 .cinematic-hero .hero-description {
@@ -70,44 +82,29 @@
 .cinematic-hero .button.outline:hover {
   background: #34433a;
 }
-.cinematic-hero .hero-editor-note {
-  display: none;
-}
+
 .cinematic-hero .hero-explore {
-  color: #e1d3b9;
+  color: #f4dcb9;
 }
-.restaurant-atmosphere {
-  position: absolute;
-  top: 30px;
-  right: 4vw;
-  left: 49%;
-  display: flex;
-  gap: 20px;
-  justify-content: space-between;
-  align-items: center;
-  color: #e7c195;
-  pointer-events: none;
+.cinematic-hero .food-stage-copy h2 a {
+  color: inherit;
+  text-decoration: none;
 }
-.restaurant-atmosphere span:nth-child(2) {
-  font-size: 0.58rem;
-  letter-spacing: 0.3em;
-}
-.restaurant-atmosphere span:first-child,
-.restaurant-atmosphere span:last-child {
-  font: 24px serif;
-  opacity: 0.65;
+.cinematic-hero .food-stage-copy h2 a:hover {
+  text-decoration: underline;
 }
 .cinematic-hero .food-stage {
+  grid-area: 3/2;
   align-self: end;
-  justify-self: end;
-  margin: 0 4vw 24px 0;
-  width: min(440px, 92%);
+  justify-self: center;
+  margin: 0 0 22px;
+  width: min(480px, 94%);
   min-height: 152px;
   border: 1px solid #c9b38a38;
   border-radius: 12px;
   background: #17221fe8;
   display: grid;
-  grid-template-columns: 106px 1fr;
+  grid-template-columns: 96px 1fr;
   gap: 0 18px;
   padding: 14px;
   overflow: hidden;
@@ -115,8 +112,8 @@
 .cinematic-hero .food-stage-image {
   position: relative;
   inset: auto;
-  width: 106px;
-  height: 106px;
+  width: 96px;
+  height: 96px;
   border-radius: 7px;
   grid-row: 1/3;
 }
@@ -130,7 +127,7 @@
 }
 .cinematic-hero .food-stage-top {
   position: static;
-  font-size: 0.55rem;
+  font-size: 0.64rem;
   letter-spacing: 0.14em;
   align-items: center;
   color: #dbc2a0;
@@ -152,7 +149,7 @@
   margin-bottom: 5px;
 }
 .cinematic-hero .food-stage-copy > p:first-child {
-  font-size: 0.65rem;
+  font-size: 0.78rem;
   margin: 5px 0;
 }
 .cinematic-hero .food-caption {
@@ -162,13 +159,15 @@
   position: static;
   grid-column: 1/-1;
   padding-top: 10px;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
 }
 .cinematic-hero .food-stage-bottom button {
   min-height: 34px;
 }
 .cinematic-hero .hero-selector {
   position: relative;
+  grid-row: 4;
+  margin: 0;
   background: #1c2b25;
   border-color: #b6bd9e30;
   min-height: 88px;
@@ -216,121 +215,19 @@
   position: relative;
   padding: 20px;
 }
-@media (min-width: 1700px) {
-  .cinematic-hero .editorial-copy {
-    padding-left: max(5vw, calc((100vw - 1500px) / 2));
-  }
-}
-@media (max-width: 1000px) and (min-width: 651px) {
-  .cinematic-hero {
-    grid-template-columns: 1fr 1fr;
-  }
-  .cinematic-hero .editorial-copy {
-    padding-left: 30px;
-    min-height: 690px;
-  }
-  .cinematic-hero .editorial-copy h1 {
-    font-size: 5.2rem;
-  }
-  .hero-restaurant-background {
-    left: 10%;
-  }
-  .cinematic-hero .food-stage {
-    grid-template-columns: 80px 1fr;
-    gap: 0 10px;
-  }
-  .cinematic-hero .food-stage-image {
-    width: 80px;
-    height: 90px;
-  }
-}
-@media (max-width: 650px) {
-  .cinematic-hero {
-    display: flex;
-    flex-direction: column;
-  }
-  .cinematic-hero::before {
-    background: linear-gradient(180deg, #17221f 0%, #17221f 28%, transparent 52%, #17221f 83%);
-  }
-  .hero-restaurant-background {
-    inset: 310px -16% auto;
-    height: 430px;
-  }
-  .cinematic-hero .editorial-copy {
-    min-height: 0;
-    padding: 34px 24px 0;
-  }
-  .cinematic-hero .editorial-copy .eyebrow {
-    font-size: 0.58rem;
-    margin-bottom: 20px;
-  }
-  .cinematic-hero .editorial-copy h1 {
-    font-size: clamp(4.5rem, 17vw, 6rem);
-    margin-bottom: 18px;
-  }
-  .cinematic-hero .hero-description {
-    font-size: 0.82rem;
-    line-height: 1.7;
-    max-width: 320px;
-  }
-  .cinematic-hero .editorial-copy .actions {
-    margin: 18px 0;
-    gap: 8px;
-  }
-  .cinematic-hero .editorial-copy .button {
-    font-size: 0.7rem;
-    padding-inline: 12px;
-  }
-  .cinematic-hero .hero-explore {
-    display: none;
-  }
-  .restaurant-atmosphere {
-    position: relative;
-    inset: auto;
-    margin: 8px 24px 0;
-  }
-  .cinematic-hero .food-stage {
-    width: calc(100% - 32px);
-    margin: 320px 16px 20px;
-    min-height: 145px;
-    align-self: center;
-    grid-template-columns: 94px 1fr;
-  }
-  .cinematic-hero .food-stage-image {
-    width: 94px;
-    height: 94px;
-  }
-  .cinematic-hero .hero-selector {
-    width: 100%;
-    grid-template-columns: repeat(3, 1fr);
-    min-height: 78px;
-  }
-  .cinematic-hero .hero-selector button {
-    padding: 12px 10px;
-    gap: 8px;
-  }
-  .cinematic-hero .hero-selector img {
-    width: 34px;
-    height: 34px;
-  }
-  .cinematic-hero .hero-selector button > span {
-    font-size: 1.1rem;
-  }
-}
 
-/* Art direction: warm paper, brass details, compact scene navigation. */
 .scene-view-picker {
-  position: absolute;
-  z-index: 2;
-  left: 52%;
-  top: 74px;
+  grid-area: 1/2;
   display: flex;
   align-items: center;
-  gap: 18px;
+  justify-content: center;
+  gap: 14px;
+  z-index: 2;
+  padding: 26px 0 0;
 }
 .scene-view-picker > span {
   color: #d7bd94;
-  font-size: 0.55rem;
+  font-size: 0.67rem;
   letter-spacing: 0.18em;
 }
 .scene-view-picker > div {
@@ -351,6 +248,9 @@
   transition:
     background 0.2s,
     color 0.2s;
+}
+.cinematic-hero:has(.restaurant-scene[data-motion='off']) .scene-view-picker button {
+  transition: none;
 }
 .scene-view-picker button[aria-pressed='true'] {
   background: #e7c99c;
@@ -378,35 +278,169 @@
 .cinematic-hero .editorial-copy .button:not(.outline):hover {
   background: #ce5b3d;
 }
-@media (max-width: 1000px) {
+
+.scene-view-picker .greet {
+  background: #a63928;
+  color: #fff4df;
+  min-height: 44px;
+  font-weight: 600;
+}
+.scene-view-picker .greet:hover {
+  background: #c14832;
+}
+.scene-view-picker .greet:active {
+  transform: scale(0.96);
+}
+.scene-view-picker .greet:disabled {
+  opacity: 0.55;
+}
+.cinematic-hero:has(.restaurant-fallback) .scene-view-picker {
+  visibility: hidden;
+}
+.home-experience .brand-strip {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  justify-content: center;
+  padding: 18px;
+  background: #a53726;
+  color: #fff2df;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+}
+.home-experience .brand-strip span:nth-child(even) {
+  font: 1.4rem serif;
+  color: #ffcf9c;
+}
+.home-experience .dish-card {
+  border-radius: 16px 16px 4px 4px;
+  box-shadow: 0 8px 30px #40281810;
+}
+.home-experience .dish-card .dish-card-body {
+  padding: 20px;
+}
+.home-experience .dish-card .dish-photo {
+  transition: transform 0.45s;
+}
+.home-experience .dish-card > a {
+  display: block;
+  overflow: hidden;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-experience .dish-card:hover .dish-photo {
+    transform: scale(1.045);
+  }
+}
+.home-experience .visit-intro {
+  position: relative;
+  isolation: isolate;
+}
+.home-experience .visit-intro:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/brand/fuji.svg) left bottom/34% auto no-repeat;
+  opacity: 0.14;
+}
+@media (max-width: 1100px) {
   .scene-view-picker > span {
     display: none;
   }
+  .cinematic-hero .editorial-copy {
+    padding-left: 3vw;
+  }
+  .cinematic-hero .editorial-copy .button {
+    padding-inline: 12px;
+    font-size: 0.74rem;
+  }
+  .cinematic-hero .editorial-copy h1 {
+    font-size: 7.5vw;
+  }
 }
-@media (max-width: 650px) {
-  .scene-view-picker {
-    position: relative;
-    inset: auto;
-    order: 0;
-    justify-content: center;
-    margin: 0;
-    height: 0;
-    transform: translateY(33px);
+@media (max-width: 800px) {
+  .cinematic-hero {
+    display: flex;
+    flex-direction: column;
   }
   .cinematic-hero .editorial-copy {
     order: -2;
+    padding: 30px 22px 0;
+    width: 100%;
   }
-  .cinematic-hero .restaurant-atmosphere {
+  .cinematic-hero .editorial-copy h1 {
+    font-size: clamp(3.9rem, 16vw, 5rem);
+    margin-bottom: 16px;
+  }
+  .cinematic-hero .editorial-copy .eyebrow {
+    margin-bottom: 18px;
+    font-size: 0.6rem;
+  }
+  .cinematic-hero .hero-description {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    max-width: 400px;
+  }
+  .cinematic-hero .editorial-copy .actions {
+    margin: 18px 0;
+    gap: 8px;
+  }
+  .cinematic-hero .hero-explore,
+  .home-experience .brand-strip {
+    display: none;
+  }
+  .cinematic-hero::after {
+    top: 48px;
+    bottom: auto;
+    left: 48%;
+    width: 72%;
+    opacity: 0.33;
+  }
+  .scene-view-picker {
     order: -1;
-    margin-top: 4px;
-  }
-  .hero-restaurant-background {
-    top: 355px;
-  }
-  .cinematic-hero .food-stage {
-    margin-top: 365px;
+    gap: 6px;
+    padding: 4px 0 0;
   }
   .scene-view-picker button {
-    min-height: 38px;
+    padding-inline: 10px;
+    font-size: 0.69rem;
+    min-height: 40px;
+  }
+  .hero-restaurant-background {
+    min-height: 0;
+    height: clamp(290px, 75vw, 425px);
+    margin: -12px -4% -28px;
+  }
+  .cinematic-hero .food-stage {
+    align-self: center;
+    width: calc(100% - 32px);
+    grid-template-columns: 82px 1fr;
+    gap: 0 12px;
+    padding: 12px;
+  }
+  .cinematic-hero .food-stage-image {
+    width: 82px;
+    height: 96px;
+  }
+  .cinematic-hero .food-stage-copy h2 {
+    font-size: 2rem;
+  }
+  .cinematic-hero .food-stage-top {
+    font-size: 0.53rem;
+  }
+  .cinematic-hero .hero-selector {
+    width: 100%;
+    min-height: 72px;
+  }
+  .cinematic-hero .hero-selector button {
+    padding: 10px 5px;
+    gap: 6px;
+  }
+  .cinematic-hero .hero-selector img {
+    width: 34px;
+    height: 34px;
+  }
+  .cinematic-hero .hero-selector button > span {
+    font-size: 1.08rem;
   }
 }

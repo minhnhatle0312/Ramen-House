@@ -9,6 +9,7 @@ import { AppError } from '../../shared/errors/app-error.js';
 import { audit } from '../audit/audit.js';
 import { emit } from '../../shared/events/outbox.js';
 import { checkReservationOverlap } from '../reservations/routes.js';
+import { walkInMinutes } from '@nhatlee/contracts';
 import { transferRoutes } from './transfers.js';
 
 export function sessionRoutes(db: Database) {
@@ -38,8 +39,21 @@ export function sessionRoutes(db: Database) {
           const [rv] = await tx.query('SELECT * FROM reservations WHERE id=$1 FOR UPDATE', [
             i.reservationId,
           ]);
-          if (!rv || rv.status !== 'confirmed')
+          if (!rv || rv.omakase_id || rv.status !== 'confirmed')
             throw new AppError(409, 'INVALID_RESERVATION', 'Lịch cần được xác nhận trước.');
+          const booked = await tx.query<{ table_id: string }>(
+            'SELECT table_id FROM reservation_tables WHERE reservation_id=$1',
+            [i.reservationId],
+          );
+          if (
+            booked.length !== i.tableIds.length ||
+            booked.some((t) => !i.tableIds.includes(t.table_id))
+          )
+            throw new AppError(
+              409,
+              'TABLE_CHANGED',
+              'Bàn đã thay đổi. Hãy xác nhận lại bàn trước khi nhận khách.',
+            );
         }
         const tables = await tx.query(
           'SELECT * FROM dining_tables WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
@@ -55,7 +69,7 @@ export function sessionRoutes(db: Database) {
           tx,
           i.tableIds,
           new Date(),
-          new Date(Date.now() + 105 * 60_000),
+          new Date(Date.now() + walkInMinutes * 60_000),
           i.reservationId ?? undefined,
         );
         const id = randomUUID();
@@ -124,7 +138,7 @@ export function sessionRoutes(db: Database) {
         tx,
         [i.tableId],
         new Date(),
-        new Date(Date.now() + 105 * 60_000),
+        new Date(Date.now() + walkInMinutes * 60_000),
       );
       await tx.query(
         'UPDATE session_tables SET detached_at=now() WHERE session_id=$1 AND detached_at IS NULL',

@@ -1,0 +1,18 @@
+{
+ "id": "/",
+ "name":"NhatLee Ramen House",
+ "short_name":"NhatLee",
+ "description":"Thực đơn ramen, trải nghiệm Omakase và đặt bàn tại NhatLee.",
+ "lang":"vi",
+ "start_url":"/",
+ "scope":"/",
+ "display":"standalone",
+ "theme_color":"#181a16",
+ "background_color":"#181a16",
+ "icons":[
+ {"src":"/brand/nhatlee-192.png","sizes":"192x192","type":"image/png"},
+ {"src":"/brand/nhatlee-512.png","sizes":"512x512","type":"image/png"},
+ {"src":"/brand/nhatlee-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ],
+ "shortcuts":[{"name":"Thực đơn","url":"/thuc-don"},{"name":"Đặt bàn","url":"/dat-ban"}]
+}

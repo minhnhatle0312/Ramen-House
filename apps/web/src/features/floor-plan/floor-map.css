@@ -1,0 +1,133 @@
+.workspace :is(.floor-stat, .room-table, .furniture-tile).empty {
+  --state: #109880;
+}
+.workspace :is(.floor-stat, .room-table, .furniture-tile).reserved {
+  --state: #d7a112;
+}
+.workspace :is(.floor-stat, .room-table, .furniture-tile).serving {
+  --state: #3885db;
+}
+.workspace :is(.floor-stat, .room-table, .furniture-tile).payment {
+  --state: #e67624;
+}
+.workspace :is(.floor-stat, .room-table, .furniture-tile).cleaning {
+  --state: #9461c5;
+}
+.workspace :is(.floor-stat, .room-table, .furniture-tile).inactive {
+  --state: #858891;
+}
+.workspace :is(.floor-stat, .furniture-tile) .status-dot {
+  background: var(--state);
+}
+.workspace .furniture-tile .furniture-status {
+  color: var(--text);
+  background: color-mix(in srgb, var(--state) 16%, var(--surface));
+}
+.floor-experience .floor-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.floor-layout .floor-map,
+.room-plans,
+.room-plans section {
+  min-width: 0;
+}
+.room-plans {
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.room-plans h3 {
+  font-size: 0.88rem;
+  margin: 0 0 10px;
+}
+.room-scroll {
+  max-height: 65vh;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px)
+    0 0/15px 15px var(--surface);
+}
+.room-canvas {
+  position: relative;
+  min-width: 100%;
+}
+.room-table {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.22;
+  font-size: 12px;
+  padding: 3px;
+  border-radius: 14px;
+  color: var(--text);
+  border: 1px solid var(--state);
+  border-top-width: 4px;
+  background: color-mix(in srgb, var(--state) 13%, var(--surface));
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.room-table.movable {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.room-table.movable:active {
+  cursor: grabbing;
+}
+.room-table:is([aria-pressed='true'], :focus-visible, :hover) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.room-warning {
+  font-size: 11px;
+  text-decoration: underline;
+  text-decoration-color: #df7920;
+}
+.room-code {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  max-width: 100%;
+}
+.room-code strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-symbol {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: var(--state);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.room-symbol.round {
+  border-radius: 50%;
+}
+.room-symbol.rectangle {
+  height: 11px;
+  width: 19px;
+}
+.room-symbol.counter {
+  height: 6px;
+  width: 21px;
+}
+@media (max-width: 780px) {
+  .floor-experience .floor-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .workspace .floor-experience .floor-stat {
+    padding: 9px 6px;
+    gap: 5px;
+  }
+}

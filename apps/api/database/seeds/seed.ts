@@ -29,6 +29,7 @@ export async function seed(
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.env.NODE_ENV === 'production') throw Error('Không chạy seed demo trên production.');
   const db = await createDatabase();
   try {
     await migrate(db);

@@ -1,3 +1,6 @@
+﻿import { Amounts } from '../../../features/p2/Members';
+import { Refund } from '../../../features/p2/Finance';
+import { QR, Grid, type Row } from '../../../features/p2/shared';
 import { Link, useParams } from 'react-router-dom';
 import { useResource } from '../../../services/api/hooks';
 import { money, time } from '../../../services/api/client';
@@ -7,9 +10,11 @@ export function InvoicePage() {
   const { id } = useParams(),
     r = useResource<{
       invoice: Invoice;
+      gifts: Row[];
       adjustments: { id: string; amount: string; reason: string; created_at: string }[];
     }>(`/invoices/${id}`),
     i = r.data?.invoice,
+    receipt = sessionStorage.getItem('receipt-code:' + id),
     code = id ? sessionStorage.getItem('review-code:' + id) : null;
   return (
     <>
@@ -19,8 +24,8 @@ export function InvoicePage() {
           <h1>Hóa đơn của bàn</h1>
         </div>
         <div className="actions">
-          <Link className="button outline" to="/phuc-vu/so-do">
-            Về sơ đồ bàn
+          <Link className="button outline" to="/thu-ngan/doi-soat">
+            Về thu ngân
           </Link>
           <button className="button" onClick={() => window.print()}>
             In / lưu PDF
@@ -64,7 +69,7 @@ export function InvoicePage() {
           ))}
           <hr />
           <div className="row between">
-            <h3>TỔNG CỘNG</h3>
+            <h3>THỰC THU SAU THẺ</h3>
             <h3>{money(i.total)}</h3>
           </div>
           <p>
@@ -76,16 +81,28 @@ export function InvoicePage() {
             <br />
             Hẹn một tô mì, một ngày gần nhất.
           </p>
+          <Amounts bill={i.snapshot} />
+          {receipt && (
+            <div>
+              <p>Quét để xem hóa đơn điện tử</p>
+              <QR url={location.origin + '/hoa-don#' + receipt} />
+            </div>
+          )}
           {code && (
             <div className="no-print notice">
               <label>
                 Mã đánh giá dành cho khách
                 <input readOnly value={code} />
               </label>
+              <QR url={location.origin + '/viet-danh-gia#invite=' + encodeURIComponent(code)} />
               <Link to="/viet-danh-gia">Mở trang đánh giá</Link>
             </div>
           )}
         </article>
+      )}
+      {i && id && <Refund id={id} />}{' '}
+      {!!r.data?.gifts.length && (
+        <Grid rows={r.data.gifts} cols={{ amount: 'Hoàn thẻ', created_at: 'Ngày' }} />
       )}
       {!!r.data?.adjustments.length && (
         <section className="card no-print">

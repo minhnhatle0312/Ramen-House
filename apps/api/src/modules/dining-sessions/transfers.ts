@@ -15,8 +15,8 @@ async function checkUpcoming(
   minutes: number,
 ) {
   const conflicts = await tx.query(
-    `SELECT r.id FROM reservations r JOIN reservation_tables rt ON rt.reservation_id=r.id
-    WHERE rt.table_id=ANY($1::uuid[]) AND r.status='confirmed'
+    `SELECT r.id FROM table_commitments r
+    WHERE r.table_id=ANY($1::uuid[])
     AND r.start_at < now()+$2*interval '1 minute' AND r.end_at+r.cleanup_minutes*interval '1 minute'>now()
     AND NOT(r.id=ANY($3::uuid[])) LIMIT 1`,
     [tableIds, minutes + 15, reservationIds],
@@ -77,6 +77,14 @@ export function transferRoutes(db: Database) {
           'SELECT * FROM dining_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
           [ids],
         );
+        if (
+          (await tx.query('SELECT 1 FROM takeaway WHERE session_id=ANY($1::uuid[])', [ids])).length
+        )
+          throw new AppError(
+            409,
+            'TAKEAWAY_TRANSFER',
+            'Đơn mang đi không chuyển hoặc ghép vào bàn ăn.',
+          );
         const source = sessions.find((s) => s.id === sourceId);
         const target = sessions.find((s) => s.id === targetSessionId);
         if (!source || source.status !== 'open' || source.version !== input.expectedVersion) {
@@ -156,6 +164,19 @@ export function transferRoutes(db: Database) {
               'DRAFT_TOO_LARGE',
               'Hai nháp có quá nhiều dòng. Gửi hoặc điều chỉnh nháp trước khi ghép.',
             );
+          if (
+            (
+              await tx.query(
+                'SELECT 1 FROM cash_installments WHERE session_id=$1 AND invoice_id IS NULL AND returned_shift IS NULL',
+                [sourceId],
+              )
+            ).length
+          )
+            throw new AppError(
+              409,
+              'CASH_HELD',
+              'Bàn nguồn có khoản thu trước. Hoàn khoản này trước khi gộp hoặc chọn bàn này làm bàn đích.',
+            );
           const sourceTables = assignments.filter((a) => a.session_id === sourceId);
           await tx.query(
             'UPDATE session_tables SET detached_at=now() WHERE session_id=$1 AND detached_at IS NULL',
@@ -171,6 +192,10 @@ export function transferRoutes(db: Database) {
             targetSessionId,
             sourceId,
           ]);
+          await tx.query(
+            "UPDATE service_requests SET session_id=$1 WHERE session_id=$2 AND status IN ('waiting','working')",
+            [targetSessionId, sourceId],
+          );
           await tx.query(
             'UPDATE order_drafts SET lines=$1,version=version+1,updated_at=now() WHERE session_id=$2',
             [JSON.stringify([...targetDraft, ...sourceDraft]), targetSessionId],

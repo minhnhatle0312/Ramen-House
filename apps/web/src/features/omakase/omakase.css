@@ -1,0 +1,99 @@
+.omakase-layout {
+  display: grid;
+  grid-template-columns: minmax(235px, 0.8fr) minmax(0, 1.4fr);
+  gap: clamp(18px, 4vw, 56px);
+  align-items: start;
+  margin: 2rem auto;
+}
+.omakase-options,
+.omakase-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.omakase-option {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.omakase-option strong {
+  font-size: 1.2rem;
+}
+.omakase-option[aria-pressed='true'] {
+  background: #183e35;
+  color: #fff9e9;
+  border-color: #183e35;
+}
+.omakase-option:hover,
+.counter-seats button:enabled:hover {
+  outline: 2px solid #c38451;
+  outline-offset: 2px;
+}
+.omakase-copy,
+.omakase-option {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chef-counter {
+  padding: 18px 8px;
+  text-align: center;
+  background: linear-gradient(125deg, #794228, #9f5930, #764325);
+  box-shadow: 0 5px #57321d;
+  color: #fff9ef;
+  border-radius: 8px 8px 24px 24px;
+}
+.counter-seats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.counter-seats button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid #859c85;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 700;
+}
+.counter-seats button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.counter-seats button[aria-pressed='true'] {
+  background: #185c48;
+  color: white;
+  box-shadow: 0 0 0 3px #e7bf8d;
+}
+.omakase-page .booking-details {
+  max-width: 650px;
+  margin: 24px auto;
+}
+#create-omakase summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px;
+}
+@media (max-width: 780px) {
+  .omakase-layout,
+  .omakase-form .two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .omakase-options {
+    max-height: 46vh;
+    overflow: auto;
+    padding: 5px;
+  }
+  .omakase-form.card {
+    padding: 16px;
+  }
+}

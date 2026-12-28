@@ -6,6 +6,8 @@ test('Visual table grid, selection, guest stepper and mobile layout', async ({ p
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/phuc-vu/so-do');
   await expect(page.getByRole('heading',{name:'Không gian & bàn'})).toBeVisible();
+  await expect(page.locator('.room-table')).toHaveCount(8);
+  await page.getByRole('button',{name:'Thẻ bàn',exact:true}).click();
   await expect(page.locator('.furniture-tile')).toHaveCount(8);
   await page.getByRole('button',{name:'Bàn A01, Trống, 4 chỗ',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Bàn A01',exact:true})).toBeVisible();
@@ -19,6 +21,12 @@ test('Visual table grid, selection, guest stepper and mobile layout', async ({ p
   await expect(page.getByRole('spinbutton')).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   await page.screenshot({path:'test-results/floor-mobile.png',fullPage:true});
+  await page.locator('.floor-stat.serving').click();
+  await expect(page.locator('.furniture-tile')).toHaveCount(1);
+  await page.getByRole('button',{name:'Xóa bộ lọc'}).click();
+  await expect(page.locator('.furniture-tile')).toHaveCount(8);
+  await page.getByRole('button',{name:/Tất cả mục/}).click();
+  await expect(page.getByRole('link',{name:'Tài khoản & giao diện'})).toBeInViewport();
 });
 
 test('Menu price and category filters are reversible', async ({page}) => {

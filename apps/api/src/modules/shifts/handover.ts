@@ -13,7 +13,7 @@ export function handoverRoutes(db: Database) {
   router.get('/work', async (req, res) => {
     const sessions = await db.query(
       `SELECT s.id,s.guest_count,s.version,
-      (SELECT string_agg(t.code,', ' ORDER BY t.code) FROM session_tables st JOIN dining_tables t ON t.id=st.table_id WHERE st.session_id=s.id AND st.detached_at IS NULL) AS tables
+      COALESCE((SELECT string_agg(t.code,', ' ORDER BY t.code) FROM session_tables st JOIN dining_tables t ON t.id=st.table_id WHERE st.session_id=s.id AND st.detached_at IS NULL),(SELECT 'Mang đi #'||number FROM takeaway WHERE session_id=s.id)) AS tables
       FROM dining_sessions s WHERE s.responsible_user_id=$1 AND s.status='open' ORDER BY s.opened_at`,
       [req.user.id],
     );
@@ -71,8 +71,8 @@ export function handoverRoutes(db: Database) {
         if (!recipient)
           throw new AppError(409, 'RECIPIENT_UNAVAILABLE', 'Người nhận không còn hoạt động.');
         const recipientPermissions = await tx.query(
-          'SELECT permission_code FROM role_permissions WHERE role_code=$1',
-          [recipient.role_code],
+          'SELECT permission_code FROM effective_permissions WHERE user_id=$1',
+          [input.toUserId],
         );
         if (
           input.sessionIds.length &&
@@ -219,6 +219,12 @@ export function handoverRoutes(db: Database) {
             req.user.id,
             taskIds,
           ]);
+          await tx.query(
+            "UPDATE service_requests SET claimed_by=$1 WHERE session_id=ANY($2::uuid[]) AND claimed_by=$3 AND status='working'",
+            [req.user.id, sessionIds, h.from_user_id],
+          );
+          if (sessionIds.length) await emit(tx, 'service.changed', String(sessionIds[0]), {});
+          if (taskIds.length) await emit(tx, 'kitchen.changed', id, { action: 'handover' });
           for (const taskId of taskIds)
             await tx.query(
               "INSERT INTO kitchen_events(id,task_id,action,actor_id,reason) VALUES($1,$2,'handover',$3,$4)",
@@ -262,12 +268,11 @@ export function handoverRoutes(db: Database) {
     if (!shift) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy ca của bạn.');
     const [payments] = await db.query(
       `SELECT COALESCE(sum(amount) FILTER(WHERE method='cash'),0) AS cash,
-      COALESCE(sum(amount) FILTER(WHERE method='simulated_qr'),0) AS simulated,count(*)::int AS invoice_count FROM payments WHERE shift_id=$1`,
+      COALESCE(sum(amount) FILTER(WHERE method='simulated_qr'),0) AS simulated,count(*) FILTER(WHERE kind='settlement')::int AS invoice_count FROM register_entries WHERE shift_id=$1 AND kind IN ('settlement','advance')`,
       [id],
     );
     const [refunds] = await db.query(
-      `SELECT COALESCE(sum(a.amount) FILTER(WHERE NOT i.is_simulated),0) AS cash,
-      COALESCE(sum(a.amount) FILTER(WHERE i.is_simulated),0) AS simulated FROM invoice_adjustments a JOIN invoices i ON i.id=a.invoice_id WHERE a.shift_id=$1`,
+      `SELECT COALESCE(-sum(amount) FILTER(WHERE method='cash'),0) AS cash,COALESCE(-sum(amount) FILTER(WHERE method='simulated_qr'),0) AS simulated FROM register_entries WHERE shift_id=$1 AND kind IN ('refund','return')`,
       [id],
     );
     res.json({

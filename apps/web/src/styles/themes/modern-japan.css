@@ -68,17 +68,8 @@ input[type='checkbox'] {
   box-shadow: 0 4px 20px #16231a04;
 }
 .public-site {
-  --paper: #f8f7f2;
-  --ink: #202423;
-  --accent: #bb362d;
-  --surface: #ffffff;
-  --text: #202423;
-  --muted: #68716e;
-  --border: #dddfd9;
-  --badge: #efefe9;
   background: var(--paper);
   color: var(--ink);
-  color-scheme: light;
 }
 .public-site .public-header {
   height: 84px;

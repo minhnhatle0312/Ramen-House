@@ -40,7 +40,8 @@ export async function createDatabase(options?: {
     };
   }
   if (!env.DATABASE_URL) throw new Error('DATABASE_URL chưa cấu hình.');
-  const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
+  const pool = new pg.Pool({ connectionString: env.DATABASE_URL, connectionTimeoutMillis: 15000 });
+  pool.on('error', () => console.error('Kết nối PostgreSQL nhàn rỗi bị mất.'));
   const wrap = (executor: Pick<pg.Pool, 'query'>): Sql => ({
     async query<T extends Record<string, unknown>>(text: string, values: unknown[] = []) {
       return (await executor.query<T>(text, values)).rows;

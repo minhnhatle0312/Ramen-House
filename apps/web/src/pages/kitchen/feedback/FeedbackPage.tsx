@@ -1,3 +1,4 @@
+﻿import { RecipeFeedback } from '../../../features/menu-gallery/DishRatings';
 import { useState } from 'react';
 import { useAuth } from '../../../app/providers/auth';
 import { useResource, useAction } from '../../../services/api/hooks';
@@ -23,6 +24,7 @@ export function FeedbackPage() {
         <p className="eyebrow">CÙNG LÀM TỐT HƠN</p>
         <h1>Góp ý từ căn bếp</h1>
       </div>
+      <RecipeFeedback />
       <Feedback error={r.error || a.error} message={a.message} />
       <form
         className="card"

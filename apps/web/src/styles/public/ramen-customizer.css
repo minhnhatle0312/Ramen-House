@@ -1,0 +1,306 @@
+/* R2-14 · Shared counter and guest customizer */
+.ramen-entry {
+  margin: 16px 0;
+}
+.ramen-page > h1 {
+  font: 650 clamp(2.6rem, 5.4vw, 5.5rem)/1 var(--title-face);
+  margin-bottom: 18px;
+}
+.ramen-page > p {
+  max-width: 62ch;
+}
+.ramen-builder {
+  margin: 28px 0;
+  overflow-wrap: anywhere;
+}
+.ramen-builder > ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  gap: 6px;
+}
+.ramen-builder li button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 4px;
+  width: 100%;
+  background: var(--secondary);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+.ramen-builder li button:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+.ramen-builder li button span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font: 500 0.79rem var(--number-face);
+}
+.ramen-builder [aria-current='step'] button {
+  background: var(--night);
+  color: var(--glow);
+  border-color: var(--gold);
+}
+.ramen-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.ramen-body > * {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 40px);
+}
+.ramen-steps {
+  background: var(--surface);
+}
+.ramen-steps .eyebrow {
+  color: var(--accent-text);
+}
+.ramen-steps h2 {
+  font: 650 clamp(2rem, 3.6vw, 3.5rem)/1.1 var(--title-face);
+  scroll-margin-top: 120px;
+}
+.ramen-steps h2:focus {
+  outline: none;
+}
+.ramen-steps > .actions {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin: 20px 0 0;
+}
+.ramen-steps > .actions button:last-child {
+  margin-left: auto;
+}
+.ramen-steps > [role='alert'] {
+  color: var(--error);
+  background: var(--error-bg);
+  padding: 12px;
+  border-radius: 8px;
+}
+.ramen-steps > [role='status'] {
+  color: var(--jade);
+}
+.ramen-inputs,
+.ramen-choices {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.ramen-choices {
+  margin-bottom: 18px;
+}
+.ramen-choices legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.ramen-choices button,
+.ramen-bases button {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 14px;
+  min-height: 46px;
+  margin: 0 6px 6px 0;
+  font-size: 0.92rem;
+}
+.ramen-inputs button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+.ramen-inputs input[type='range'] {
+  cursor: pointer;
+  padding: 0;
+  accent-color: var(--action);
+}
+.ramen-inputs small,
+.ramen-inputs > p {
+  color: var(--muted);
+}
+.ramen-inputs .ramen-extra {
+  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+}
+.ramen-extra strong {
+  margin-left: auto;
+}
+.ramen-bases button {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  margin: 0 0 12px;
+}
+.ramen-bases button :is(.dish-photo, .dish-art) {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.ramen-bases button b {
+  font: 600 0.85rem var(--number-face);
+}
+.ramen-bases .dish-art .bowl {
+  transform: scale(0.34);
+  position: absolute;
+}
+.recipe-library {
+  margin: 0 0 22px;
+}
+.recipe-library summary {
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+.recipe-library .row {
+  margin-bottom: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recipe-library .text-link {
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ramen-ticket {
+  position: sticky;
+  top: 112px;
+  background: var(--secondary);
+  padding: 20px;
+}
+.ramen-ticket :is(.dish-photo, .dish-art) {
+  width: 100%;
+  height: clamp(150px, 23vh, 290px);
+  object-fit: cover;
+  border-radius: 14px;
+}
+.ramen-ticket small {
+  color: var(--muted);
+  margin: 5px 0 18px;
+}
+.ramen-ticket h3 {
+  font: 600 2rem/1.05 var(--font-display);
+  margin-bottom: 12px;
+}
+.ramen-ticket p {
+  font-size: 0.9rem;
+}
+.ramen-ticket > div:not(.dish-art) {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 0.88rem;
+  margin-block: 8px;
+}
+.ramen-ticket > div:not(.dish-art) > :last-child {
+  font-family: var(--number-face);
+  flex: none;
+}
+.ramen-ticket .ramen-total {
+  padding-block: 16px 0;
+  border-top: 1px dashed var(--muted);
+  color: var(--accent-text);
+}
+.ramen-line {
+  display: block;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+body:has(.ramen-dialog[open]) {
+  overflow: hidden;
+}
+.ramen-dialog {
+  width: min(1120px, 96vw);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--text);
+  padding: clamp(14px, 2.5vw, 30px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.ramen-dialog::backdrop {
+  background: #050b0ccc;
+}
+.ramen-dialog > .row {
+  flex-wrap: wrap;
+  padding-block: 12px;
+  gap: 10px;
+}
+.ramen-dialog > .row h2 {
+  margin: 0;
+}
+.ramen-dialog .ramen-ticket {
+  top: 0;
+}
+@media (max-width: 940px) {
+  .ramen-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ramen-ticket {
+    position: static;
+  }
+  .ramen-builder > ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ramen-builder li button {
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+  .ramen-inputs input {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 540px) {
+  .ramen-builder li button {
+    flex-direction: column;
+    height: 100%;
+  }
+  .ramen-body > * {
+    padding: 14px;
+  }
+  .ramen-bases button {
+    grid-template-columns: 58px 1fr;
+    gap: 6px 12px;
+  }
+  .ramen-bases button b {
+    grid-column: 2;
+  }
+  .ramen-bases button :is(.dish-photo, .dish-art) {
+    width: 58px;
+    height: 58px;
+    grid-row: span 2;
+  }
+  .ramen-steps .actions button {
+    flex: auto;
+  }
+  .ramen-dialog .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

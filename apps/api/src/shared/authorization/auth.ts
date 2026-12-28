@@ -20,8 +20,8 @@ export async function getUser(db: Sql, id: string): Promise<CurrentUser | undefi
   );
   if (!row) return;
   const permissions = await db.query(
-    'SELECT permission_code FROM role_permissions WHERE role_code=$1 ORDER BY permission_code',
-    [row.role_code],
+    'SELECT permission_code FROM effective_permissions WHERE user_id=$1 ORDER BY permission_code',
+    [id],
   );
   return {
     id: String(row.id),

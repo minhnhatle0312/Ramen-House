@@ -1,8 +1,11 @@
+﻿import { RatingCard, type DishRating } from '../../../features/menu-gallery/DishRatings';
 import { useEffect, useState } from 'react';
 import { useResource, useAction } from '../../../services/api/hooks';
 import { api, post, time } from '../../../services/api/client';
 import type { RestaurantContent } from '../../../services/api/types';
 import { Feedback } from '../../../components/feedback/Feedback';
+import { DiningThemeEditor } from '../../../features/dining-theme/DiningThemeEditor';
+import { MenuCalendar } from '../../../features/menu-gallery/MenuCalendar';
 export function ContentPage() {
   const r = useResource<{ draft: RestaurantContent; published: RestaurantContent }>('/content'),
     a = useAction();
@@ -45,6 +48,11 @@ export function ContentPage() {
                 'videoUrl',
                 'posterUrl',
                 'mapUrl',
+                'socialUrl',
+                'careersUrl',
+                'policyUrl',
+                'chefIntro',
+                'seasonalMenu',
               ] as const
             ).map((field, n) => (
               <label key={field}>
@@ -58,10 +66,15 @@ export function ContentPage() {
                     'Video HTTPS có quyền sử dụng',
                     'Ảnh bìa video HTTPS',
                     'Liên kết bản đồ HTTPS',
+                    'Mạng xã hội của quán (HTTPS)',
+                    'Trang tuyển dụng (HTTPS)',
+                    'Chính sách của quán (HTTPS)',
+                    'Giới thiệu đầu bếp Omakase',
+                    'Thực đơn Omakase theo mùa',
                   ][n]
                 }
                 <input
-                  value={form[field]}
+                  value={form[field] ?? ''}
                   onChange={(e) => setForm({ ...form, [field]: e.target.value })}
                 />
               </label>
@@ -94,6 +107,14 @@ export function ContentPage() {
               onChange={(e) => setForm({ ...form, story: e.target.value })}
             />
           </label>
+          <MenuCalendar
+            events={form.menuEvents ?? []}
+            onChange={(menuEvents) => setForm({ ...form, menuEvents })}
+          />
+          <DiningThemeEditor
+            value={form.appearance}
+            onChange={(appearance) => setForm({ ...form, appearance })}
+          />
           <label className="check">
             <input
               type="checkbox"
@@ -143,6 +164,7 @@ export function ContentPage() {
   );
 }
 interface Review {
+  items?: DishRating[];
   id: string;
   display_name: string;
   rating: number;
@@ -151,7 +173,41 @@ interface Review {
   reply: string | null;
   created_at: string;
 }
+const topics: Record<string, RegExp> = {
+  'Nước dùng': /nuoc dung|nuoc leo|man|nhat vi|beo|nuoc sup/,
+  'Sợi mì': /soi|mi dai|mi mem|mi cung|mi nhu/,
+  'Phần thêm': /trung|topping|thit|chashu|rong bien/,
+  'Phục vụ': /nhan vien|phuc vu|thai do|cho lau|cham|nhanh/,
+  'Giá và khẩu phần': /gia |dat qua|re |khau phan|it qua|nhieu qua/,
+  'Không gian': /khong gian|nhac|ve sinh|on ao|cho ngoi/,
+};
+function cues(review: Review) {
+  const text = [review.body, ...(review.items ?? []).map((i) => i.note)]
+    .join(' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replaceAll('đ', 'd');
+  const good = /rat ngon|tuyet voi|hai long|than thien|se quay lai|dang tien|de thuong/.test(
+    text.replace(/khong (hai long|than thien|dang tien)/g, ''),
+  );
+  const bad =
+    /khong (ngon|hai long|than thien|dang tien)|that vong|qua man|qua nhat|qua dat|cho lau|khong sach|te qua|phuc vu cham/.test(
+      text,
+    );
+  const warning =
+    review.rating <= 2 ||
+    review.items?.some((i) => i.rating <= 2 || Object.values(i.aspects).some((n) => n <= 2));
+  return [
+    warning ? 'Điểm thấp' : '',
+    bad && good ? 'Khen và góp ý' : bad ? 'Góp ý' : good ? 'Lời khen' : 'Chưa rõ',
+    ...Object.entries(topics)
+      .filter(([, re]) => re.test(text))
+      .map(([name]) => name),
+  ].filter(Boolean);
+}
 export function ReviewAdminPage() {
+  const [filter, choose] = useState('');
   const r = useResource<{ reviews: Review[] }>('/reviews'),
     a = useAction();
   return (
@@ -161,43 +217,82 @@ export function ReviewAdminPage() {
         <h1>Kiểm duyệt đánh giá</h1>
       </div>
       <Feedback error={r.error || a.error} message={a.message} />
-      {r.data?.reviews.map((rv) => (
-        <article className="card" key={rv.id}>
-          <div className="row between">
-            <h2>
-              {rv.display_name} · {rv.rating}/5
-            </h2>
-            <span className="badge">{rv.status}</span>
-          </div>
-          <p>{rv.body}</p>
-          <small>{time(rv.created_at)}</small>
-          {rv.reply && <blockquote>{rv.reply}</blockquote>}
-          <div className="actions">
-            {(['published', 'hidden'] as const).map((status) => (
-              <button
-                className="button outline"
-                key={status}
-                disabled={a.busy}
-                onClick={() =>
-                  void a.run(async () => {
-                    const reason = window.prompt('Lý do kiểm duyệt:');
-                    if (!reason) return;
-                    const reply =
-                      window.prompt('Phản hồi công khai (có thể để trống):', rv.reply ?? '') ?? '';
-                    await api('/reviews/' + rv.id, {
-                      method: 'PATCH',
-                      body: JSON.stringify({ status, reason, reply }),
-                    });
-                    await r.reload();
-                  })
-                }
-              >
-                {status === 'published' ? 'Công bố / phản hồi' : 'Ẩn có lý do'}
-              </button>
+      <div className="ops-panel">
+        <h2>Phân loại phản hồi</h2>
+        <small>
+          Gợi ý theo từ khóa tiếng Việt và điểm từ 1–2 sao trên tối đa 200 đánh giá gần nhất. Nhân
+          viên đọc và quyết định riêng từng bài.
+        </small>
+        <div className="actions">
+          {[
+            '',
+            'Điểm thấp',
+            'Lời khen',
+            'Góp ý',
+            'Khen và góp ý',
+            'Chưa rõ',
+            ...Object.keys(topics),
+          ].map((label) => (
+            <button
+              key={label}
+              className="button outline"
+              aria-pressed={filter === label}
+              onClick={() => choose(label)}
+            >
+              {label || 'Tất cả'} ·{' '}
+              {r.data?.reviews.filter((rv) => !label || cues(rv).includes(label)).length ?? 0}
+            </button>
+          ))}
+        </div>
+      </div>
+      {r.data?.reviews
+        .filter((rv) => !filter || cues(rv).includes(filter))
+        .map((rv) => (
+          <article className="card" key={rv.id}>
+            <div className="row between">
+              <h2>
+                {rv.display_name} · {rv.rating}/5
+              </h2>
+              <span className="badge">{rv.status}</span>
+            </div>
+            <p>{rv.body}</p>
+            <div className="order-counts">
+              {cues(rv).map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
+            {rv.items?.map((entry, i) => (
+              <RatingCard entry={entry} key={i} />
             ))}
-          </div>
-        </article>
-      ))}
+            <small>{time(rv.created_at)}</small>
+            {rv.reply && <blockquote>{rv.reply}</blockquote>}
+            <div className="actions">
+              {(['published', 'hidden'] as const).map((status) => (
+                <button
+                  className="button outline"
+                  key={status}
+                  disabled={a.busy}
+                  onClick={() =>
+                    void a.run(async () => {
+                      const reason = window.prompt('Lý do kiểm duyệt:');
+                      if (!reason) return;
+                      const reply =
+                        window.prompt('Phản hồi công khai (có thể để trống):', rv.reply ?? '') ??
+                        '';
+                      await api('/reviews/' + rv.id, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ status, reason, reply }),
+                      });
+                      await r.reload();
+                    })
+                  }
+                >
+                  {status === 'published' ? 'Công bố / phản hồi' : 'Ẩn có lý do'}
+                </button>
+              ))}
+            </div>
+          </article>
+        ))}
       {!r.data?.reviews.length && <p className="empty">Chưa có đánh giá gửi đến.</p>}
     </>
   );

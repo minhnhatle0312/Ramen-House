@@ -1,3 +1,4 @@
+param([switch]$SkipProbe)
 $ErrorActionPreference = 'Stop'
 $projectDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $runtimeDirectory = Join-Path $projectDirectory '.data/runtime'
@@ -6,8 +7,10 @@ if (-not (Test-Path -LiteralPath $entryFile)) { throw 'Run npm.cmd run build fir
 New-Item -ItemType Directory -Force -Path $runtimeDirectory | Out-Null
 $nodeExecutable = (Get-Command node.exe).Source
 $healthScript = Join-Path $PSScriptRoot 'health.mjs'
-& $nodeExecutable $healthScript
-if ($LASTEXITCODE -eq 0) { Write-Output 'Already running: http://localhost:4000'; exit 0 }
+if (-not $SkipProbe) {
+  & $nodeExecutable $healthScript
+  if ($LASTEXITCODE -eq 0) { Write-Output 'Already running: http://localhost:4000'; exit 0 }
+}
 if (Get-NetTCPConnection -LocalPort 4000 -State Listen -ErrorAction SilentlyContinue) {
   throw 'Port 4000 is already occupied. Stop that service before starting NhatLee.'
 }
@@ -26,6 +29,7 @@ try {
   $env:PORT = $previousPort
   $env:HOST = $previousHost
 }
+if ($SkipProbe) { Write-Output "Started process $($serverProcess.Id) without HTTP probe."; exit 0 }
 for ($attempt = 0; $attempt -lt 30; $attempt++) {
   if ($serverProcess.HasExited) { throw 'Server stopped. See .data/runtime/server-error.log.' }
   & $nodeExecutable $healthScript

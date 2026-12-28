@@ -6,7 +6,7 @@ interface Auth {
   user: CurrentUser | null;
   loading: boolean;
   error: string;
-  login: (name: string, password: string) => Promise<CurrentUser>;
+  login: (name: string, password: string, otp?: string) => Promise<CurrentUser>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   accept: (session: SessionResponse) => void;
@@ -36,12 +36,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
     void refresh();
   }, []);
   useEffect(() => {
-    const theme = user?.theme ?? localStorage.getItem('nhatlee-theme') ?? 'system';
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.reducedMotion = String(user?.reducedMotion ?? false);
+    try {
+      document.documentElement.dataset.theme =
+        user?.theme ?? localStorage.getItem('nhatlee-theme') ?? 'system';
+    } catch {
+      document.documentElement.dataset.theme = user?.theme ?? 'system';
+    }
   }, [user]);
-  async function login(loginName: string, password: string) {
-    const session = await post<SessionResponse>('/auth/login', { loginName, password });
+  async function login(loginName: string, password: string, otp?: string) {
+    const session = await post<SessionResponse>('/auth/login', { loginName, password, otp });
     accept(session);
     return session.user;
   }

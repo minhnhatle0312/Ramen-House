@@ -1,0 +1,228 @@
+.dash {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.dash .actions,
+.dash .between,
+.dash-filters {
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.dash h2 {
+  font-size: 1.2rem;
+  margin: 0.3rem 0;
+  line-height: 1.4;
+}
+.dash small,
+.dash-metrics span {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.dash nav a {
+  color: var(--text);
+  text-underline-offset: 0.3rem;
+  padding: 0.6rem 0.65rem;
+  border-bottom: 2px solid var(--border);
+  text-decoration: none;
+}
+.dash nav a:hover {
+  border-color: var(--accent);
+}
+.dash-metrics,
+.dash-grid,
+.dash-months {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+}
+.dash-metrics > *,
+.dash-panel,
+.dash-filters {
+  border-radius: 1.2rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: clamp(0.85rem, 1.3vw, 1.3rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dash-metrics > * {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  text-decoration: none;
+}
+.dash-metrics strong,
+.dash-value {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+  letter-spacing: -0.035em;
+}
+.dash-live > :first-child {
+  background: #163f39;
+  color: #fff;
+}
+.dash-live > :first-child :is(small, span) {
+  color: #c3e7da;
+}
+.dash-filters {
+  display: flex;
+  align-items: end;
+}
+.dash-filters input,
+.dash-filters select {
+  max-width: 100%;
+}
+.dash-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dash-grid > .dash-wide {
+  grid-column: span 2;
+}
+.dash-grid > .dash-full {
+  grid-column: 1/-1;
+}
+.dash-panel svg {
+  width: 100%;
+  display: block;
+}
+.dash .trend {
+  color: var(--accent);
+  touch-action: pan-y;
+}
+.dash input[type='range'] {
+  padding: 0;
+  min-height: 24px;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.dash-value {
+  margin-top: 0.7rem;
+  font-weight: 700;
+}
+.dash-donut {
+  width: min(80%, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 1.1rem auto;
+  display: grid;
+  place-items: center;
+}
+.dash-donut strong {
+  background: var(--surface);
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+.dash-row {
+  font-size: 0.88rem;
+  margin-top: 0.9rem;
+}
+.dash-track,
+.dash-stack {
+  height: 0.52rem;
+  background: var(--border);
+  overflow: hidden;
+  border-radius: 1rem;
+  margin-top: 0.38rem;
+}
+.dash-track div {
+  height: 100%;
+  border-radius: 1rem;
+}
+.dash-stack {
+  display: flex;
+  height: 1.45rem;
+  margin: 1rem 0;
+}
+.dash-months {
+  margin-top: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 222px), 1fr));
+}
+.dash-month,
+.dash-hours {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+  margin-top: 0.6rem;
+}
+.dash-month span,
+.dash-hours span {
+  border-radius: 0.35rem;
+  line-height: 1.9;
+  font-size: 0.78rem;
+  min-height: 1.45rem;
+}
+.dash-hours {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.dash-hour {
+  display: contents;
+}
+.dash-scroll {
+  max-height: 320px;
+  overflow: auto;
+}
+.dash-step {
+  position: relative;
+  padding: 0.8rem 0.35rem;
+  text-align: center;
+  margin: 0.5rem 0;
+}
+.dash-step div {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: #31897733;
+  border-radius: 0.6rem;
+}
+.dash-step span {
+  position: relative;
+  font-size: 0.92rem;
+}
+.dash summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.dash-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+.dash-price input {
+  max-width: 10rem;
+}
+@media (max-width: 1150px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-grid > .dash-wide {
+    grid-column: auto;
+  }
+  .dash-filters label {
+    width: 100%;
+  }
+  .dash-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .dash .button {
+    font-size: 0.83rem;
+  }
+  .dash-metrics strong {
+    font-size: 1.08rem;
+  }
+}

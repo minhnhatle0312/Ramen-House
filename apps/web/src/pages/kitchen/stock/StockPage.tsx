@@ -4,6 +4,7 @@ import { useResource, useAction } from '../../../services/api/hooks';
 import { post, time } from '../../../services/api/client';
 import { Feedback } from '../../../components/feedback/Feedback';
 export interface Ingredient {
+  revision: number;
   id: string;
   code: string;
   name: string;
@@ -33,6 +34,7 @@ export function StockPage() {
     { user } = useAuth(),
     key = useRef(crypto.randomUUID());
   const [id, setId] = useState(''),
+    [revision, setRevision] = useState<number>(),
     [kind, setKind] = useState('receipt'),
     [quantity, setQuantity] = useState(0),
     [reason, setReason] = useState(''),
@@ -146,6 +148,7 @@ export function StockPage() {
                     className="button ghost"
                     onClick={() => {
                       setId(i.id);
+                      setRevision(i.revision);
                       changed();
                     }}
                   >
@@ -164,7 +167,7 @@ export function StockPage() {
           void a.run(async () => {
             await post(
               '/inventory/movements',
-              { ingredientId: id, kind, quantity, reason },
+              { ingredientId: id, revision, kind, quantity, reason },
               key.current,
             );
             changed();
@@ -183,6 +186,7 @@ export function StockPage() {
               value={id}
               onChange={(e) => {
                 setId(e.target.value);
+                setRevision(r.data?.ingredients.find((x) => x.id === e.target.value)?.revision);
                 changed();
               }}
             >

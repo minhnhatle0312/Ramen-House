@@ -8,6 +8,7 @@ import { hashPassword, verifyPassword, tokenHash, csrfFor } from './password.js'
 import { AppError } from '../../shared/errors/app-error.js';
 import { audit } from '../audit/audit.js';
 import { env } from '../../config/env.js';
+import { factor, device } from '../security/routes.js';
 
 export const passwordSchema = z.string().min(12, 'Mật khẩu cần ít nhất 12 ký tự.').max(128);
 export function authRoutes(db: Database) {
@@ -21,6 +22,7 @@ export function authRoutes(db: Database) {
   const loginSchema = z
     .object({
       loginName: z.string().trim().toLowerCase().min(1).max(80),
+      otp: z.string().trim().max(100).default(''),
       password: z.string().min(1).max(128),
     })
     .strict();
@@ -34,15 +36,13 @@ export function authRoutes(db: Database) {
       standardHeaders: 'draft-8',
       legacyHeaders: false,
       handler: (req, res) =>
-        res
-          .status(429)
-          .json({
-            error: {
-              code: 'TOO_MANY_ATTEMPTS',
-              message: 'Đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút.',
-              requestId: req.requestId,
-            },
-          }),
+        res.status(429).json({
+          error: {
+            code: 'TOO_MANY_ATTEMPTS',
+            message: 'Đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+            requestId: req.requestId,
+          },
+        }),
     }),
     async (req, res) => {
       const input = loginSchema.parse(req.body);
@@ -54,6 +54,13 @@ export function authRoutes(db: Database) {
         input.password,
         row ? String(row.password_hash) : await dummyHash,
       );
+      const agent = device(req.get('user-agent')),
+        tag = tokenHash(req.ip ?? '');
+      if (row && !valid)
+        await db.query(
+          'INSERT INTO login_history(user_id,device,remote_tag,success) VALUES($1,$2,$3,false)',
+          [row.id, agent, tag],
+        );
       if (!row || !valid || row.status !== 'active')
         throw new AppError(401, 'INVALID_CREDENTIALS', 'Tên đăng nhập hoặc mật khẩu không đúng.');
       const token = randomBytes(32).toString('base64url');
@@ -68,20 +75,30 @@ export function authRoutes(db: Database) {
             'INVALID_CREDENTIALS',
             'Tài khoản đã thay đổi. Vui lòng đăng nhập lại.',
           );
+        const passed = await factor(tx, String(row.id), input.otp);
+        await tx.query(
+          "INSERT INTO login_history(user_id,device,remote_tag,success,unfamiliar) SELECT $1::uuid,$2::text,$3::text,$4::boolean,$4::boolean AND EXISTS(SELECT 1 FROM login_history WHERE user_id=$1 AND success) AND NOT EXISTS(SELECT 1 FROM login_history WHERE user_id=$1 AND device=$2 AND remote_tag=$3 AND success AND created_at>now()-interval '30 days')",
+          [row.id, agent, tag, passed],
+        );
+        if (!passed) return null;
         await tx.query('DELETE FROM auth_sessions WHERE expires_at<=now()');
         await tx.query(
-          'INSERT INTO auth_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,$4)',
+          'INSERT INTO auth_sessions(id,user_id,token_hash,expires_at,device,remote_tag) VALUES($1,$2,$3,$4,$5,$6)',
           [
             randomUUID(),
             row.id,
             tokenHash(token),
             new Date(Date.now() + env.SESSION_HOURS * 3600_000),
+            agent,
+            tag,
           ],
         );
         const user = (await getUser(tx, String(row.id)))!;
         await audit(tx, user, 'auth.login', 'user', user.id);
         return user;
       });
+      if (!user)
+        throw new AppError(401, 'MFA_REQUIRED', 'Nhập mã ứng dụng xác thực mới hoặc mã khôi phục.');
       res.cookie('nhatlee_session', token, {
         ...cookieOptions,
         maxAge: env.SESSION_HOURS * 3600_000,

@@ -23,6 +23,7 @@ const dishInput = z
     description: z.string().max(2000).default(''),
     story: z.string().max(4000).default(''),
     price: moneySchema,
+    preparationMinutes: z.number().int().positive().max(1440).optional(),
     broth: z.string().max(100).default(''),
     spicy: z.number().int().min(0).max(3).default(0),
     richness: z.number().int().min(0).max(3).default(1),
@@ -64,8 +65,8 @@ export function menuRoutes(db: Database) {
     const id = randomUUID();
     await db.transaction(async (tx) => {
       await tx.query(
-        `INSERT INTO dishes(id,category_id,code,slug,name,name_ja,description,story,price,broth,spicy,richness,allergens,public_recipe,featured,visible,media)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+        `INSERT INTO dishes(id,category_id,code,slug,name,name_ja,description,story,price,broth,spicy,richness,allergens,public_recipe,featured,visible,media,preparation_minutes)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
         [
           id,
           i.categoryId,
@@ -84,6 +85,7 @@ export function menuRoutes(db: Database) {
           i.featured,
           i.visible,
           JSON.stringify(i.media),
+          i.preparationMinutes ?? 10,
         ],
       );
       await tx.query('INSERT INTO price_history(id,dish_id,amount,actor_id) VALUES($1,$2,$3,$4)', [
@@ -103,7 +105,7 @@ export function menuRoutes(db: Database) {
       const [old] = await tx.query('SELECT * FROM dishes WHERE id=$1 FOR UPDATE', [id]);
       if (!old) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy món.');
       await tx.query(
-        `UPDATE dishes SET category_id=$1,code=$2,slug=$3,name=$4,name_ja=$5,description=$6,story=$7,price=$8,broth=$9,spicy=$10,richness=$11,allergens=$12,public_recipe=$13,featured=$14,visible=$15,media=$16,price_version=price_version+1 WHERE id=$17`,
+        `UPDATE dishes SET category_id=$1,code=$2,slug=$3,name=$4,name_ja=$5,description=$6,story=$7,price=$8,broth=$9,spicy=$10,richness=$11,allergens=$12,public_recipe=$13,featured=$14,visible=$15,media=$16,price_version=price_version+1,preparation_minutes=$18 WHERE id=$17`,
         [
           i.categoryId,
           i.code,
@@ -122,6 +124,7 @@ export function menuRoutes(db: Database) {
           i.visible,
           JSON.stringify(i.media),
           id,
+          i.preparationMinutes ?? old.preparation_minutes,
         ],
       );
       if (Number(old.price) !== i.price)
