@@ -1,10 +1,22 @@
 # NhatLee Ramen House
 
+## Chạy trên điện thoại qua Render
+
+[Triển khai nhánh update_1 lên Render](https://render.com/deploy?repo=https://github.com/minhnhatle0312/Ramen-House/tree/update_1) · [Hướng dẫn khởi tạo và cài trên màn hình chính](docs/RENDER.md)
+
+Bản thử tạo web, API và PostgreSQL mới. PostgreSQL miễn phí của Render hết hạn sau 30 ngày. Hãy xuất dữ liệu trước hạn nếu cần giữ lại.
+
 Mã nguồn và tài liệu hệ thống nhà hàng mì Nhật và Omakase, dựa trên [yêu cầu gốc](yeucau.md). Ngôn ngữ mặc định: tiếng Việt; tiền tệ: VNĐ; múi giờ nghiệp vụ: `Asia/Ho_Chi_Minh`.
 
-Ngày 08/12/2026, dự án đã chuyển sang **chạy kiểm thử và bàn giao bản dùng thử cục bộ**. Đã chạy TypeScript/build, migration/seed, 9 kịch bản API và 4 kiểm thử trình duyệt. Bản hiện tại chưa hoàn tất toàn bộ đặc tả; xem các phần còn thiếu trong [tiến độ](docs/progress.md).
+**Ramen 2.0 · 26/12/2026** — Đã build và kiểm tra kiểu API, web. Chưa chạy kiểm thử cho bản này. Xem [tiến độ 53 mục](RAMEN_2.0_TASKS.md), [hướng dẫn phát hành](docs/DEPLOY.md) và [bàn giao P3](docs/P3_HANDOVER.md).
 
-Mở **http://localhost:4000** để test. Khởi động lại bằng `npm.cmd run start:local`, dừng bằng `npm.cmd run stop:local`. Tài khoản `admin`, `service`, `kitchen` dùng mật khẩu tương ứng trong `.env`; lần đầu phải đổi mật khẩu. Xem [hướng dẫn test](docs/testing-local.md).
+Khi chạy bản cục bộ đã thiết lập, mở **http://localhost:4000**. Khởi động lại bằng `npm.cmd run start:local`, dừng bằng `npm.cmd run stop:local`. Tài khoản `admin`, `service`, `kitchen` dùng mật khẩu tương ứng trong `.env`; lần đầu phải đổi mật khẩu. Xem [hướng dẫn test](docs/testing-local.md).
+
+## Phát hành trên PostgreSQL
+
+Chạy `npm.cmd ci --include=dev` và `npm.cmd run build` ở thư mục gốc. Cấu hình môi trường theo [quy trình Neon và Render](docs/DEPLOY.md). Trên đích đã duyệt, áp dụng `npm.cmd run db:migrate:release` riêng trước khi chạy `npm.cmd start`. Lệnh `npm.cmd run db:bootstrap` chỉ dành cho lần đầu trên PostgreSQL chưa có tài khoản. Giữ seed demo ở môi trường phát triển.
+
+[GitHub Actions](.github/workflows/ci.yml) mặc định build và kiểm tra kiểu. [Render Blueprint](render.yaml) cấu hình phát hành sau khi CI thành công cho nhánh liên kết. Chưa đồng bộ dịch vụ từ cấu hình này.
 
 ## Xem và sửa mã nguồn
 
@@ -44,10 +56,10 @@ npm.cmd run dev
 - Đăng nhập lần đầu phải đổi mật khẩu rồi đăng nhập lại. Seed không đặt lại mật khẩu hoặc ghi đè tài khoản đã có.
 - Nhân viên mở ca trước các thao tác nghiệp vụ. Tiền mặt và QR mô phỏng được phân biệt.
 - Chỉ một tiến trình được sử dụng thư mục PGlite cùng lúc. Dừng API trước khi chạy migration/seed hoặc sao chép thư mục dữ liệu.
-- Khi chuyển sang PostgreSQL: chạy `docker compose -f infra/local/compose.yaml up -d`, sửa `DATABASE_DRIVER=postgres` và `DATABASE_URL` trong `.env`, rồi áp dụng migration/seed trên cơ sở dữ liệu mới. Hai chế độ không tự sao chép dữ liệu cho nhau.
+- Khi dùng PostgreSQL cục bộ cho dữ liệu mẫu, chạy `docker compose -f infra/local/compose.yaml up -d`, sửa `DATABASE_DRIVER=postgres` và `DATABASE_URL` trong `.env`, rồi áp dụng migration/seed trên cơ sở dữ liệu mới. Hai chế độ không tự sao chép dữ liệu cho nhau.
 - Khi đổi cổng API, sửa cả `PORT` và proxy trong `apps/web/vite.config.ts`. Nếu chạy bản build bằng `npm start`, cấu hình `APP_ORIGIN` đúng địa chỉ truy cập của bản đó.
 
-Kiểm tra: `npm.cmd run build`, `npm.cmd test`, `npm.cmd run test:ui`. Kiểm thử API dùng PGlite riêng trong bộ nhớ; kiểm thử giao diện dùng Edge đã cài và cần máy chủ cục bộ đang chạy.
+`npm.cmd run typecheck` kiểm tra kiểu riêng. `npm.cmd run build` đã bao gồm bước này. Các lệnh `npm.cmd test` và `npm.cmd run test:ui` dành cho đợt kiểm thử sau khi được yêu cầu.
 
 ## Tài liệu bàn giao
 

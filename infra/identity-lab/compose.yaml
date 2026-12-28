@@ -1,0 +1,31 @@
+name: nhatlee-identity-lab
+services:
+  identity:
+    image: quay.io/keycloak/keycloak:26.2.5
+    command: ["start-dev","--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: lab-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${LAB_ADMIN_PASSWORD:?missing}
+      LAB_CLIENT_SECRET: ${LAB_CLIENT_SECRET:?missing}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./realm.json:/opt/keycloak/data/import/nhatlee-realm.json:ro
+    networks: [lab]
+  reports:
+    image: node:22-alpine
+    working_dir: /lab
+    command: ["node","gateway.mjs"]
+    environment:
+      LAB_CLIENT_SECRET: ${LAB_CLIENT_SECRET:?missing}
+    ports:
+      - "127.0.0.1:8181:8081"
+    read_only: true
+    cap_drop: [ALL]
+    user: node
+    volumes:
+      - ./gateway.mjs:/lab/gateway.mjs:ro
+    networks: [lab]
+networks:
+  lab:
+    internal: true

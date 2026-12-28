@@ -1,0 +1,365 @@
+﻿.journey-nav {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  background: #151f1eee;
+  padding: 6px 12px;
+  color: #ffe8bf;
+  font-size: 0.8rem;
+}
+.journey-nav select,
+.journey-nav a {
+  background: transparent;
+  color: inherit;
+  width: auto;
+  max-width: 51%;
+  padding: 7px;
+  border: 0;
+}
+.journey-nav option {
+  background: #192824;
+  color: white;
+}
+.home-experience :is(section, [id]) {
+  scroll-margin-top: 150px;
+}
+.home-experience .bowl-hero {
+  background-image:
+    linear-gradient(100deg, #0c1919f5 4%, #191a18df 39%, #0b141a80 82%), url(/images/lanterns.jpg);
+  background-size: cover;
+  background-position: center 56%;
+}
+.home-experience .bowl-hero[data-light='day'] {
+  background-image: linear-gradient(100deg, #1a2725f5, #36251490), url(/images/lanterns.jpg);
+}
+.street-fall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.38;
+}
+.street-fall i {
+  position: absolute;
+  background: #ffd8bd;
+  top: -25px;
+  width: 6px;
+  height: 10px;
+  border-radius: 80% 8%;
+  animation: petal-drift 8s linear infinite;
+}
+@keyframes petal-drift {
+  to {
+    transform: translate(calc(90px + var(--wind, 0) * 23px), 105vh) rotate(420deg);
+  }
+}
+.door-path,
+.assembly-path,
+.hearth {
+  position: relative;
+  color: #fff4da;
+  background: #161a18;
+}
+.door-path[data-pin='true'] {
+  padding-top: 0;
+}
+.door-path[data-pin='true'] .hearth {
+  margin-top: 78vh;
+}
+.door-path[data-pin='true'] .street-frame,
+.assembly-path[data-pin='true'] .cook-frame {
+  position: sticky;
+  top: 135px;
+}
+.street-frame {
+  position: relative;
+  height: clamp(370px, 74svh, 800px);
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse, #e3a45e, #472615 65%, #141513);
+}
+.warm-room,
+.warm-room .restaurant-scene,
+.warm-room .restaurant-canvas,
+.warm-room img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.warm-room {
+  transform: scale(calc(0.9 + 0.1 * var(--open)));
+  filter: brightness(calc(0.6 + var(--open) * 0.5));
+}
+.door-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    repeating-linear-gradient(90deg, #422513 0 6px, transparent 6px 64px),
+    repeating-linear-gradient(0deg, #3c2112 0 6px, transparent 6px 88px),
+    radial-gradient(ellipse at center, #f9d599, #c58347);
+  box-shadow: inset 0 0 100px #160701aa;
+  border: 12px solid #341e13;
+  transition: transform 0.3s;
+}
+.door-half:before {
+  content: '麺';
+  font: 700 clamp(48px, 10vw, 144px) serif;
+  color: #ffe5b8;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: -12px 0 62%;
+  background: repeating-linear-gradient(90deg, #111d25 0 32.6%, #060b10a0 33.33%);
+  transform-origin: top;
+  rotate: calc(var(--wind, 0) * 2deg);
+  transition: rotate 0.4s;
+}
+.door-half.left {
+  left: 0;
+  transform: translateX(calc(-101% * var(--open)));
+}
+.door-half.right {
+  right: 0;
+  transform: translateX(calc(101% * var(--open)));
+}
+.door-half.right:before {
+  content: '屋';
+}
+.street-title {
+  position: absolute;
+  inset: 48% auto auto 50%;
+  translate: -50% 0;
+  text-align: center;
+  width: min(92%, 620px);
+  background: #19170ee0;
+  border-radius: 12px;
+  padding: 16px;
+  pointer-events: none;
+}
+.home-experience :is(.street-title, .cook-copy, .hearth, .farewell) h2 {
+  color: inherit;
+  font: 600 clamp(2rem, 4vw, 4rem)/1.07 var(--font-display);
+  margin: 10px 0;
+}
+.door-switch {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  translate: -50% 0;
+  background: #ab3926;
+  color: white;
+  border-radius: 30px;
+  padding: 12px 21px;
+  border: 1px solid #ffdd93;
+}
+.hearth,
+.cook-frame,
+.farewell {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 4vw;
+  padding: clamp(32px, 6vw, 100px);
+  overflow: hidden;
+}
+.hearth {
+  z-index: 1;
+  background: linear-gradient(90deg, #1a211e, #442313);
+}
+.hearth-art,
+.cook-bowl {
+  position: relative;
+  min-width: 0;
+}
+.hearth-art img,
+.cook-bowl img {
+  width: 100%;
+  max-height: 54vh;
+  object-fit: cover;
+  border-radius: 45% 45% 16px 16px;
+  animation: scene-photo 0.8s both;
+}
+.hearth .chapter-tabs button,
+.cook-copy button {
+  color: inherit;
+  background: #ffffff10;
+  padding: 10px 14px;
+  border-radius: 25px;
+  border: 1px solid #ffe4b75c;
+}
+.hearth .chapter-tabs [aria-pressed='true'] {
+  color: #2f160b;
+  background: #ffda9f;
+}
+.assembly-path[data-pin='true'] {
+  height: 238svh;
+}
+.cook-frame {
+  min-height: calc(100svh - 100px);
+  background: radial-gradient(ellipse at 73% 50%, #814924, #201913 40%, #121817 72%);
+}
+.cook-bowl {
+  height: clamp(320px, 60svh, 680px);
+}
+.cook-copy > div:first-of-type,
+.hearth p,
+.farewell img {
+  animation: page-rise 0.38s ease;
+}
+.cook-copy label {
+  color: #f3d5ad;
+  margin-top: 24px;
+  display: block;
+}
+.cook-copy input {
+  display: block;
+  accent-color: #e76739;
+  width: 100%;
+  padding: 0;
+  margin: 8px 0;
+}
+.ingredient-dots {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.ingredient-dots button {
+  flex: 1;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#ffe5b956, #ffe5b956) center/100% 4px no-repeat;
+}
+.ingredient-dots [aria-pressed='true'] {
+  background-image: linear-gradient(#ec6438, #ec6438);
+}
+.quick-seats div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.quick-seats :is(a, span) {
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.quick-seats span {
+  opacity: 0.42;
+}
+.farewell {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(95deg, #131918f5, #12131296),
+    url(/images/lanterns.jpg) center 68% / cover;
+  color: #ffecca;
+  min-height: 420px;
+}
+.farewell img {
+  border-radius: 50%;
+  width: min(48vw, 220px);
+  justify-self: center;
+}
+.farewell a:not(.button) {
+  color: inherit;
+}
+@media (max-width: 760px), (max-height: 580px) {
+  .hearth,
+  .cook-frame,
+  .farewell {
+    grid-template-columns: 100%;
+    gap: 16px;
+    padding: 24px;
+  }
+  .cook-bowl {
+    height: 35svh;
+    grid-row: 1;
+  }
+  .cook-copy label {
+    margin-top: 8px;
+  }
+  .cook-frame {
+    align-content: center;
+    min-height: 0;
+  }
+  .assembly-path[data-pin='true'] {
+    height: 195svh;
+  }
+  .journey-nav {
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+}
+@media (max-height: 670px) {
+  .assembly-path[data-pin='true'] {
+    height: auto;
+  }
+  .door-path[data-pin='true'] .hearth {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bowl-hero[data-paused='false'] .bowl-copy h1 {
+    animation: sign-light 1.2s ease-out both;
+  }
+  @keyframes sign-light {
+    from {
+      letter-spacing: 0.065em;
+      opacity: 0.3;
+      text-shadow: 0 0 18px #ffb64a;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.noodle-bench {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  align-items: center;
+  gap: clamp(24px, 6vw, 84px);
+  padding: clamp(24px, 6vw, 80px);
+  max-width: 1360px;
+  margin: auto;
+}
+.noodle-bench h2 {
+  font:
+    600 clamp(2.1rem, 4vw, 4rem)/1.1 'Cormorant Garamond Variable',
+    serif;
+  margin: 0.75rem 0;
+}
+.noodle-bench svg {
+  width: 100%;
+  filter: drop-shadow(0 14px 16px #260e002b);
+}
+.noodle-bench label {
+  display: block;
+  margin: 16px 0;
+}
+.noodle-bench input {
+  display: block;
+  width: 100%;
+  accent-color: #be552c;
+}
+.noodle-bench button[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #ce8548;
+}
+@media (max-width: 760px) {
+  .noodle-bench {
+    grid-template-columns: 1fr;
+  }
+  .noodle-bench svg {
+    max-height: 34vh;
+  }
+}

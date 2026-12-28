@@ -1,0 +1,84 @@
+.kds-panel,
+.kds-alert {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.kds-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-inline-start: 5px solid var(--accent);
+}
+.kds-routing {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.kds-history {
+  max-height: 48vh;
+  overflow: auto;
+}
+.kds-history > div {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.kds .kitchen-ticket {
+  overflow-wrap: anywhere;
+}
+.kds .kitchen-ticket.late {
+  border: 2px solid #d95432;
+  box-shadow: inset 4px 0 #d95432;
+}
+.kds .kitchen-ticket.late .kds-time {
+  background: #942e16;
+  color: white;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.55rem;
+}
+.kds-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.kds .kitchen-ticket .button,
+.kds .filters select,
+.kds .kitchen-ticket select {
+  min-height: 46px;
+  touch-action: manipulation;
+}
+.kds .kitchen-ticket .actions,
+.kds .filters,
+.kds .actions {
+  flex-wrap: wrap;
+}
+.kds .kitchen-ticket .actions > * {
+  max-width: 100%;
+}
+.kds .filters label {
+  min-width: 0;
+}
+.kds .kds-group {
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0;
+  margin: 1rem 0 0.5rem;
+  font-weight: 750;
+}
+.kds-tag {
+  display: inline-block;
+  background: var(--action);
+  color: var(--accent-text);
+  border-radius: 0.6rem;
+  margin: 0.2rem;
+  padding: 0.32rem 0.55rem;
+  font-size: 0.88rem;
+}
+.kds:fullscreen {
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+  padding: 1.2rem;
+}

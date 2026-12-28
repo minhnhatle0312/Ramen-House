@@ -7,7 +7,14 @@ export function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: n
   const reduced = useMotionPreference();
   useEffect(() => {
     const node = ref.current;
-    if (!node || reduced || !('IntersectionObserver' in window) || !node.animate) return;
+    if (
+      CSS.supports('animation-timeline:view()') ||
+      !node ||
+      reduced ||
+      !('IntersectionObserver' in window) ||
+      !node.animate
+    )
+      return;
     let animation: Animation | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {

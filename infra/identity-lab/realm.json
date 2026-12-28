@@ -1,0 +1,68 @@
+{
+  "realm": "nhatlee",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "report-viewer"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "lab-report",
+      "protocol": "openid-connect",
+      "secret": "${LAB_CLIENT_SECRET}",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "report-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "lab-report",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "report-role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "lab_roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "lab-report",
+      "roles": [
+        "report-viewer"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-lab-report",
+      "enabled": true,
+      "serviceAccountClientId": "lab-report",
+      "realmRoles": [
+        "report-viewer"
+      ]
+    }
+  ]
+}

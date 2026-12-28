@@ -1,8 +1,10 @@
+﻿import { Locations } from '../../../features/visit/Locations';
+import { MealRatings, type Score } from '../../../features/menu-gallery/DishRatings';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useResource, useAction } from '../../../services/api/hooks';
 import { post, time } from '../../../services/api/client';
-import type { ContentData } from '../../../services/api/types';
+import { useDiningContent } from '../../../features/dining-theme/useDiningTheme';
 import { Feedback } from '../../../components/feedback/Feedback';
 interface Review {
   display_name: string;
@@ -12,7 +14,7 @@ interface Review {
   created_at: string;
 }
 export function VisitPage() {
-  const r = useResource<ContentData>('/public/content'),
+  const r = useDiningContent(),
     reviews = useResource<{ reviews: Review[]; distribution: { rating: number; count: number }[] }>(
       '/public/reviews',
     ),
@@ -23,11 +25,14 @@ export function VisitPage() {
       : null;
   return (
     <section className="section">
-      <p className="eyebrow">HẸN GẶP BẠN TẠI QUÁN</p>
-      <h1>Đường đến một tô mì ngon.</h1>
       <Feedback error={r.error || reviews.error} />
+      <Locations />
       <div className="two-columns">
-        <div className="card">
+        <div className="card visit-address">
+          <div className="visit-photo">
+            <img src="/images/lanterns.jpg" alt="Ánh đèn trước cửa quán" />
+            <div className="rain" aria-hidden="true" />
+          </div>
           <h2>{c?.name}</h2>
           <p>{c?.address || 'Địa chỉ chính thức đang được cập nhật.'}</p>
           <p>Giờ phục vụ: {c?.hours}</p>
@@ -79,7 +84,10 @@ export function VisitPage() {
 }
 export function WriteReviewPage() {
   const a = useAction(),
-    [code, setCode] = useState(''),
+    [code, setCode] = useState(
+      () => new URLSearchParams(location.hash.slice(1)).get('invite') ?? '',
+    ),
+    [items, setItems] = useState<Score[]>([]),
     [name, setName] = useState(''),
     [rating, setRating] = useState(5),
     [body, setBody] = useState(''),
@@ -93,14 +101,21 @@ export function WriteReviewPage() {
           onSubmit={(e) => {
             e.preventDefault();
             void a.run(async () => {
-              await post('/public/reviews', { code, displayName: name, rating, body });
+              await post('/public/reviews', { code, displayName: name, rating, body, items });
               setDone(true);
             }, 'Đã gửi đánh giá, đang chờ nhà hàng duyệt.');
           }}
         >
           <label>
             Mã đánh giá sau thanh toán
-            <input required value={code} onChange={(e) => setCode(e.target.value)} />
+            <input
+              required
+              value={code}
+              onChange={(e) => {
+                setItems([]);
+                setCode(e.target.value.trim());
+              }}
+            />
           </label>
           <label>
             Tên hiển thị
@@ -125,6 +140,7 @@ export function WriteReviewPage() {
               onChange={(e) => setBody(e.target.value)}
             />
           </label>
+          <MealRatings key={code} code={code} items={items} set={setItems} />
           <button className="button" disabled={a.busy}>
             Gửi cảm nhận
           </button>

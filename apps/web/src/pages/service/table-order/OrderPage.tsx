@@ -7,7 +7,10 @@ import { Feedback } from '../../../components/feedback/Feedback';
 import { TransferPanel } from '../../../features/order-composer/TransferPanel';
 import { useDraft } from '../../../features/order-composer/useDraft';
 import { CancellationRequests } from '../../../features/order-composer/CancellationRequests';
-import { DishVisual } from '../../public/home/HomePage';
+import { DishVisual } from '../../../features/menu-gallery/DishVisual';
+import { ramenSummary } from '@nhatlee/contracts';
+import { RamenOrderDialog } from '../../../features/ramen-customizer/RamenOrderDialog';
+import { QrReview } from '../../../features/qr-ordering/Orders';
 
 const states: Record<string, string> = {
   waiting: 'Chờ nhận',
@@ -28,6 +31,7 @@ function OrderEditor() {
   const draft = useDraft(id, r.data?.draft);
   const { lines } = draft;
   const [editing, setEditing] = useState<number | null>(null);
+  const [ramenIndex, setRamenIndex] = useState<number | 'new' | null>(null);
   const [category, setCategory] = useState('');
   const [uncertain, setUncertain] = useState(false);
   const [prices, setPrices] = useState<
@@ -137,6 +141,9 @@ function OrderEditor() {
         message={a.message}
         loading={r.loading}
       />
+      {id && menu.data && r.data?.session.status === 'open' && (
+        <QrReview id={id} menu={menu.data} reload={r.reload} />
+      )}
       {uncertain && (
         <p role="alert">
           Chưa nhận được xác nhận gửi bếp. Bấm “Thử lại lần gửi” để tra lại cùng yêu cầu; tạm khóa
@@ -153,6 +160,13 @@ function OrderEditor() {
       {r.data?.session.status === 'open' && (
         <div className="order-layout">
           <section>
+            <button
+              className="button ramen-entry"
+              disabled={!menu.data || !r.data.draft || a.busy || uncertain || lines.length >= 100}
+              onClick={() => setRamenIndex('new')}
+            >
+              Tự tạo ramen / Nhập công thức
+            </button>
             <label>
               Tìm món
               <input
@@ -227,6 +241,7 @@ function OrderEditor() {
                       )
                       .join(', ')}{' '}
                     {l.notes}
+                    {l.ramen && <span className="ramen-line">{ramenSummary(l.ramen)}</span>}
                   </small>
                   <small>{l.seatLabel && `Vị trí ${l.seatLabel}`}</small>
                 </div>
@@ -266,6 +281,10 @@ function OrderEditor() {
                   disabled={a.busy || uncertain}
                   className="button ghost"
                   onClick={() => {
+                    if (l.ramen) {
+                      setRamenIndex(n);
+                      return;
+                    }
                     const selected = menu.data?.dishes.find((d) => d.id === l.dishId);
                     if (!selected) return;
                     setEditing(n);
@@ -379,6 +398,21 @@ function OrderEditor() {
             )}
           </section>
         </div>
+      )}
+      {ramenIndex !== null && menu.data && r.data?.session.status === 'open' && (
+        <RamenOrderDialog
+          dishes={menu.data.dishes}
+          line={ramenIndex === 'new' ? undefined : lines[ramenIndex]}
+          onClose={() => setRamenIndex(null)}
+          onSave={(line) => {
+            changeDraft(
+              ramenIndex === 'new'
+                ? [...lines, line]
+                : lines.map((item, i) => (i === ramenIndex ? line : item)),
+            );
+            setRamenIndex(null);
+          }}
+        />
       )}
       {dish && (
         <div className="modal-backdrop" onClick={() => setDish(null)}>

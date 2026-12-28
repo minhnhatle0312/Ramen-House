@@ -22,6 +22,10 @@
     "start:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/start-local.ps1",
     "stop:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/stop-local.ps1",
     "db:migrate": "tsx apps/api/database/migrate.ts",
+    "db:migrate:release": "node apps/api/dist/migrate.js",
+    "db:backup": "node scripts/backup-restore/postgres.mjs backup",
+    "db:restore": "node scripts/backup-restore/postgres.mjs restore",
+    "db:bootstrap": "node apps/api/dist/bootstrap.js",
     "db:seed": "tsx apps/api/database/seeds/seed.ts",
     "setup": "node scripts/setup/local.mjs",
     "check:structure": "node scripts/setup/structure.mjs --check"

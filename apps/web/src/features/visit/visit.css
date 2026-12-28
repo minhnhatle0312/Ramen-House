@@ -1,0 +1,158 @@
+﻿.visit-finder {
+  margin-bottom: clamp(36px, 6vw, 96px);
+}
+.visit-finder h1,
+.visit-stop h2 {
+  font-family: 'Cormorant Garamond Variable', serif;
+  font-size: clamp(2.8rem, 6vw, 5.8rem);
+  line-height: 1;
+  margin: 14px 0;
+}
+.visit-finder select {
+  width: auto;
+  max-width: 100%;
+}
+.visit-list {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+.visit-stop {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid #a27e502e;
+}
+.visit-stop h2 {
+  font-size: clamp(2.5rem, 4vw, 4rem);
+}
+.visit-stop > div + div {
+  padding: clamp(18px, 3vw, 44px);
+}
+.visit-render {
+  min-height: 270px;
+  position: relative;
+  background-image: url(/images/branches.png);
+  background-size: auto 300%;
+  background-repeat: no-repeat;
+  transition: background-size 0.9s;
+}
+.visit-render span {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  border-radius: 30px;
+  padding: 0.55rem 1rem;
+  color: #fff2d8;
+  background: #17211ce0;
+}
+html[data-camera='true'] .visit-stop:hover .visit-render {
+  background-size: auto 303%;
+}
+@media (max-width: 850px) {
+  .visit-stop {
+    grid-template-columns: 1fr;
+  }
+  .visit-render {
+    min-height: 0;
+    aspect-ratio: 2.1;
+  }
+}
+.visit-render {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.visit-render:active {
+  cursor: grabbing;
+}
+.visit-render label {
+  position: absolute;
+  bottom: 12px;
+  left: 8%;
+  width: 84%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  background: #121917db;
+  color: #ffebcc;
+  padding: 0.5rem 1rem;
+  border-radius: 26px;
+  font-size: 0.78rem;
+}
+.visit-render input[type='range'] {
+  width: 42%;
+  accent-color: #edbf7a;
+  min-height: 20px;
+  padding: 0;
+  cursor: ew-resize;
+}
+.visit-overview {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  background: #182924;
+  color: #f6e9ce;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.visit-overview > div:first-child {
+  padding: clamp(20px, 3vw, 40px);
+}
+.visit-overview :is(h2, p, small) {
+  color: inherit;
+}
+.branch-map {
+  background-color: #233b34;
+  background-image:
+    linear-gradient(#ffffff0d 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+  background-size: 28px 28px;
+  position: relative;
+  min-height: 320px;
+}
+.visit-overview .branch-key,
+.visit-overview .branch-pin {
+  border: 0;
+  color: inherit;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 7px 0;
+  cursor: pointer;
+}
+.visit-overview .branch-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+.visit-overview button b {
+  display: grid;
+  place-items: center;
+  background: #f9e2b0;
+  color: #2e231d;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  transition: transform 0.3s;
+}
+.visit-overview button:hover b {
+  transform: scale(1.15);
+}
+.visit-overview button[data-closest='true'] b {
+  background: #bd442b;
+  color: #fff;
+  box-shadow: 0 0 0 7px #df71472b;
+}
+@media (max-width: 720px) {
+  .visit-overview {
+    grid-template-columns: 1fr;
+  }
+}

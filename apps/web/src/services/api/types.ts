@@ -1,4 +1,4 @@
-export interface DishOption {
+﻿export interface DishOption {
   id: string;
   name: string;
   price: string;
@@ -20,6 +20,10 @@ export interface Dish {
   broth: string;
   spicy: number;
   richness: number;
+  preparation_minutes?: number;
+  limited?: boolean;
+  sale_capped?: boolean;
+  highlights?: Pick<import('@nhatlee/contracts').MenuEvent, 'kind' | 'note' | 'end'>[];
   allergens: string;
   public_recipe: string;
   featured: boolean;
@@ -36,6 +40,8 @@ export interface MenuData {
   categories: { id: string; name: string }[];
 }
 export interface RestaurantContent {
+  menuEvents?: import('@nhatlee/contracts').MenuEvent[];
+  appearance?: import('@nhatlee/contracts').DiningAppearance;
   name: string;
   tagline: string;
   address: string;
@@ -45,6 +51,11 @@ export interface RestaurantContent {
   videoUrl: string;
   posterUrl: string;
   mapUrl: string;
+  socialUrl?: string;
+  careersUrl?: string;
+  policyUrl?: string;
+  chefIntro?: string;
+  seasonalMenu?: string;
   omakasePrice: number;
   omakaseDuration: number;
   isDemo: boolean;
@@ -54,6 +65,10 @@ export interface ContentData {
   areas: { id: string; name: string }[];
 }
 export interface DiningTable {
+  seat_location: string;
+  seat_photo: string;
+  revision: string;
+  has_orders: boolean;
   id: string;
   code: string;
   area_id: string;
@@ -70,12 +85,20 @@ export interface DiningTable {
   guest_count: number | null;
   opened_at: string | null;
   next_reservation: string | null;
+  omakase_id: string | null;
+  reservation_end: string | null;
+  release_at: string | null;
+  payment_since: string | null;
+  help_since?: string | null;
+  ready_count?: number;
 }
 export interface FloorData {
+  asOf: string;
   areas: { id: string; name: string }[];
   tables: DiningTable[];
 }
 export interface DraftLine {
+  ramen?: import('@nhatlee/contracts').RamenPreferences;
   dishId: string;
   quantity: number;
   optionIds: string[];
@@ -107,6 +130,14 @@ export interface SessionData {
   }[];
 }
 export interface KitchenTask {
+  active_station: string;
+  batch_id: string;
+  portion_index: number;
+  target_minutes: number;
+  allergens: string;
+  avoid_ingredients: string | null;
+  delay_reason: string | null;
+  remake_count: number;
   cancellation_id: string | null;
   cancellation_reason: string | null;
   id: string;

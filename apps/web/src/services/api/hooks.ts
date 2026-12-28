@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './client';
+import { watchResource } from '../../features/realtime/stream';
 
 export function useResource<T>(path: string) {
   const [data, setData] = useState<T | null>(null),
@@ -27,6 +28,7 @@ export function useResource<T>(path: string) {
       sequence.current++;
     };
   }, [reload]);
+  useEffect(() => watchResource(path, reload), [path, reload]);
   return { data, error, loading, reload };
 }
 export function useAction() {

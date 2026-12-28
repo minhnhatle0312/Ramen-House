@@ -6,6 +6,7 @@ import { useAuth } from '../../../app/providers/auth';
 import { api, post } from '../../../services/api/client';
 import { useAction } from '../../../services/api/hooks';
 import { Feedback } from '../../../components/feedback/Feedback';
+import { DisplayOptions } from '../../../features/accessibility/DisplayOptions';
 
 export function PasswordPage() {
   const { refresh } = useAuth(),
@@ -24,7 +25,8 @@ export function PasswordPage() {
     }, '');
   }
   return (
-    <section className="narrow card">
+    <section id="main" tabIndex={-1} lang="vi" className="narrow card">
+      <DisplayOptions />
       <p className="eyebrow">BẢO VỆ TÀI KHOẢN</p>
       <h1>Đổi mật khẩu</h1>
       <p>Mật khẩu mới cần từ 12 ký tự. Sau khi đổi, đăng nhập lại trên các thiết bị.</p>
@@ -130,8 +132,8 @@ export function ProfilePage() {
               Giao diện
               <select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
                 <option value="system">Theo hệ thống</option>
-                <option value="light">Sáng</option>
-                <option value="dark">Tối</option>
+                <option value="light">Kyoto Morning · Sáng</option>
+                <option value="dark">Midnight Tokyo · Tối</option>
               </select>
             </label>
             <label className="check">

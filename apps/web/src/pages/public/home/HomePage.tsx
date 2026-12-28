@@ -1,71 +1,47 @@
-import { useState } from 'react';
+﻿import { NoodleBench } from '../../../scenes/NoodleBench';
+import { Familiar } from '../../../experience/MealPlan';
+import { JumpBar, Entrance, Assembly, QuickSeat } from '../../../scenes/Journey';
+import { DishGallery } from '../../../features/menu-gallery/DishGallery';
+import { useEffect, useState } from 'react';
+import { saveMenu } from '../../../features/offline/menu';
 import { Link } from 'react-router-dom';
 import { useResource } from '../../../services/api/hooks';
 import { money } from '../../../services/api/client';
-import type { ContentData, MenuData, Dish } from '../../../services/api/types';
+import type { MenuData } from '../../../services/api/types';
+import { useDiningContent } from '../../../features/dining-theme/useDiningTheme';
 import { Feedback } from '../../../components/feedback/Feedback';
 import { Reveal } from '../../../features/home-experience/Reveal';
-import { FoodIntro } from '../../../features/home-experience/FoodIntro';
-import { dishImages } from '../../../features/menu-gallery/dishImages';
-export function DishVisual({ dish }: { dish: Dish }) {
-  const [failedUrl, setFailedUrl] = useState('');
-  const images = dishImages(dish);
-  return images[0]?.url && failedUrl !== images[0].url ? (
-    <img
-      className="dish-photo"
-      src={images[0].url}
-      alt={images[0].alt || dish.name}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailedUrl(images[0]?.url ?? '')}
-    />
-  ) : (
-    <div
-      className={`dish-art spice-${dish.spicy}`}
-      role="img"
-      aria-label={`Hình minh họa ${dish.name}`}
-    >
-      <div className="bowl">
-        <span className="noodles" />
-        <span className="egg" />
-        <span className="greens" />
-        <span className="chashu" />
-      </div>
-      <div className="dish-steam" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      <small>Hình minh họa</small>
-    </div>
-  );
-}
-export function DishCard({ dish }: { dish: Dish }) {
-  return (
-    <article className="dish-card">
-      <Link to={'/thuc-don/' + dish.slug}>
-        <DishVisual dish={dish} />
-      </Link>
-      <div className="dish-card-body">
-        <p className="eyebrow">{dish.name_ja || dish.category_name}</p>
-        <div className="row between">
-          <h3>
-            <Link to={'/thuc-don/' + dish.slug}>{dish.name}</Link>
-          </h3>
-          <strong>{money(dish.price)}</strong>
-        </div>
-        <p>{dish.description}</p>
-        <span className={'badge ' + (dish.available ? 'green' : '')}>
-          {dish.available ? 'Đang phục vụ' : 'Tạm hết'}
-        </span>
-      </div>
-    </article>
-  );
-}
+import { CinematicHero } from '../../../features/home-experience/CinematicHero';
+import { VirtualRestaurant } from '../../../features/home-experience/VirtualRestaurant';
+import {
+  RestaurantPulse,
+  Community,
+  useRestaurantPulse,
+} from '../../../features/home-experience/RestaurantPulse';
+import { SignatureRamen, BowlPreview } from '../../../features/home-experience/SignatureRamen';
+const steps = [
+  ['Chọn nguyên liệu', 'Bắt đầu từ những thứ nhỏ nhất, từ lá hành tươi đến miếng tảo khô.'],
+  ['Ninh nước dùng', 'Giữ lửa đều, để vị ngọt dần hòa vào nồi nước dùng.'],
+  ['Làm sợi mì', 'Cán bột, cắt sợi và thử độ dai cho từng kiểu nước dùng.'],
+  ['Chuẩn bị chashu', 'Thái thịt thành lát vừa đủ để giữ phần mềm mọng ở giữa.'],
+  ['Sắp topping', 'Trứng, hành và rong biển tạo những lớp vị khác nhau.'],
+  ['Hoàn thiện tô mì', 'Chan nước dùng nóng và đặt từng phần ăn kèm lên mặt mì.'],
+  ['Mang ra bàn', 'Thưởng thức ngay khi sợi mì còn giữ độ đàn hồi.'],
+] as const;
+
 export function HomePage() {
-  const content = useResource<ContentData>('/public/content'),
+  const content = useDiningContent(),
     menu = useResource<MenuData>('/public/menu');
   const c = content.data?.content;
+  useEffect(() => {
+    if (menu.data) saveMenu(menu.data);
+  }, [menu.data]);
+  const pulse = useRestaurantPulse(menu.reload);
+  const day = pulse.clock >= '06:00' && pulse.clock < '18:00';
+  const [base, choose] = useState('');
+  const [preview, showPreview] = useState(0);
+  const counter = content.data?.areas.find((a) => /omakase/i.test(a.name));
+  const counterInfo = !pulse.error && pulse.data?.areas.find((a) => a.id === counter?.id);
   const [taste, setTaste] = useState('featured');
   const filters = [
     { id: 'featured', label: 'Gợi ý từ quầy' },
@@ -74,7 +50,9 @@ export function HomePage() {
     { id: 'available', label: 'Đang phục vụ' },
   ];
   const dishes = menu.data?.dishes ?? [];
-  const featured = dishes.filter((dish) => dish.featured);
+  const craftPhoto = <img loading="lazy" src="/images/menu/shoyu.jpg" alt="Shoyu Ramen" />;
+  const shoyu = dishes.find((d) => d.code === 'SHOYU');
+  const featured = dishes.filter((dish) => dish.featured && dish.broth);
   const selection = (
     taste === 'featured'
       ? featured.length
@@ -86,20 +64,47 @@ export function HomePage() {
   ).slice(0, 3);
   return (
     <div className="home-experience">
-      <FoodIntro tagline={c?.tagline} />
-      <div className="brand-strip">
-        <span>NƯỚC DÙNG</span>
-        <span>出汁</span>
-        <span>SỢI MÌ</span>
-        <span>麺</span>
-        <span>MỘT CHÚT TẬN TÂM</span>
-        <span>心</span>
-      </div>
+      <JumpBar />
+      <CinematicHero dishes={dishes} day={day} preview={preview} />
+      {content.error && (
+        <p className="empty">
+          Không tải được thông tin quán.{' '}
+          <button className="text-link" onClick={() => void content.reload()}>
+            Thử lại
+          </button>
+        </p>
+      )}
+      <Familiar dishes={dishes} />
+      <RestaurantPulse pulse={pulse} dishes={dishes} content={c} />
+      <Entrance day={day} />{' '}
+      <section id="craft" className="journey craft-journey">
+        <div>
+          <p className="eyebrow">04 / 手仕事 · NGHỆ THUẬT RAMEN</p>
+          <h2>Từ nồi nước dùng đến bàn ăn.</h2>
+          {shoyu ? <DishGallery dish={shoyu}>{craftPhoto}</DishGallery> : craftPhoto}
+          <Link to="/cau-chuyen">Câu chuyện của NhatLee</Link>
+        </div>
+        <div>
+          {steps.map(([name, detail], i) => (
+            <Reveal key={name}>
+              <article>
+                <span>0{i + 1}</span>
+                <div>
+                  <h3>{name}</h3>
+                  <p>{detail}</p>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+      <NoodleBench />
+      <Assembly day={day} />
       <Reveal>
         <section className="section home-menu" id="home-menu" aria-labelledby="home-menu-title">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">TÌM TÔ MÌ CỦA BẠN</p>
+              <p className="eyebrow">06 / 看板料理 · RAMEN ĐẶC TRƯNG</p>
               <h2 id="home-menu-title">Mỗi vị, một câu chuyện.</h2>
             </div>
             <Link to="/thuc-don">Xem toàn bộ thực đơn</Link>
@@ -132,9 +137,14 @@ export function HomePage() {
               ))}
             </div>
           )}
-          <div className="dish-grid">
+          <div className="signature-grid">
             {selection.map((d) => (
-              <DishCard key={d.id} dish={d} />
+              <SignatureRamen
+                key={d.id}
+                dish={d}
+                customize={() => choose(d.id)}
+                preview={() => showPreview((n) => n + 1)}
+              />
             ))}
           </div>
           {!menu.loading && !menu.error && !selection.length && (
@@ -143,105 +153,95 @@ export function HomePage() {
               đơn.
             </p>
           )}
-          <p className="menu-footnote">
-            Mỗi tô có một cá tính. Xem chi tiết món để chọn topping và đọc thông tin thành phần.
-          </p>
         </section>
       </Reveal>
+      <BowlPreview dishes={dishes} selected={base} choose={choose} />
       <Reveal>
-        <section className="craft-story section" aria-labelledby="craft-title">
-          <div className="craft-photo">
-            <img src="/images/menu/gyoza.jpg" alt="Ảnh minh họa Gyoza áp chảo" loading="lazy" />
-            <span>GYOZA / 餃子</span>
-            <small>Ảnh minh họa AI</small>
-          </div>
-          <div className="craft-copy">
-            <p className="eyebrow">CHẬM LẠI MỘT NHỊP</p>
-            <h2 id="craft-title">
-              Điều thú vị nằm
-              <br />
-              trong từng lớp vị.
-            </h2>
-            <p>
-              Bắt đầu bằng một ngụm nước dùng. Nếm sợi mì, rồi thử cùng topping. Một tô mì quen
-              thuộc vẫn có thể mang đến một cảm nhận mới.
-            </p>
-            <div className="craft-notes">
-              <div>
-                <span>出汁</span>
-                <strong>Nước dùng</strong>
-                <p>Thanh nhẹ hay đậm đà, chọn theo vị bạn thích.</p>
-              </div>
-              <div>
-                <span>麺</span>
-                <strong>Sợi mì</strong>
-                <p>Khám phá kết cấu và cách thưởng thức trong từng món.</p>
-              </div>
-            </div>
-            <Link className="text-link" to="/cau-chuyen">
-              Câu chuyện của NhatLee
-            </Link>
-          </div>
-        </section>
-      </Reveal>
-      <Reveal>
-        <section className="omakase-band">
-          <div className="vertical-ja" aria-hidden="true">
-            おまかせ
-          </div>
+        <section id="supper" className="journey counter-story">
           <div>
-            <p className="eyebrow">HÃY ĐỂ ĐẦU BẾP DẪN DẮT</p>
-            <h2>
-              Một chỗ ngồi.
-              <br />
-              Nhiều điều để khám phá.
-            </h2>
+            <p className="eyebrow">07 / お任せ · OMAKASE</p>
+            <h2>Một chỗ bên quầy.</h2>
             <p>
-              Ngồi gần hơn, trò chuyện nhiều hơn. Trải nghiệm Omakase tại quầy, với các món được lựa
-              chọn theo nhịp bữa ăn.
+              Để đầu bếp chọn món theo mùa và trò chuyện cùng bạn qua từng lượt phục vụ. Hãy báo
+              trước những món bạn không ăn được.
             </p>
-            <Link className="button" to="/omakase">
-              Khám phá Omakase
+            {c?.chefIntro && <p>{c.chefIntro}</p>}
+            {c?.seasonalMenu && (
+              <p>
+                <strong>Thực đơn mùa này</strong> · {c.seasonalMenu}
+              </p>
+            )}
+            {c && (
+              <p>
+                <strong>{money(c.omakasePrice)} / khách</strong> · {c.omakaseDuration} phút{' '}
+                {c.isDemo && '· Giá minh họa'}
+              </p>
+            )}
+            {counterInfo && (
+              <p>
+                Hiện có {counterInfo.seats} chỗ cho khách lẻ tại quầy. Xem lịch suất để chọn ghế
+                Omakase.
+              </p>
+            )}
+            <div className="actions">
+              <QuickSeat />
+              <Link className="button" to="/omakase">
+                Chọn suất Omakase
+              </Link>
+              <Link to={counter ? '/dat-ban?area=' + counter.id : '/dat-ban'}>Đặt bàn thường</Link>
+            </div>
+          </div>
+          {c?.videoUrl ? (
+            <video
+              controls
+              preload="none"
+              poster={c.posterUrl || undefined}
+              src={c.videoUrl}
+              aria-label="Câu chuyện của NhatLee"
+            />
+          ) : (
+            <img src={c?.posterUrl || '/images/counter.jpg'} alt="Món ăn tại quầy" loading="lazy" />
+          )}
+        </section>
+      </Reveal>
+      <VirtualRestaurant day={day} areas={content.data?.areas ?? []} />
+      <Community popular={pulse.error ? [] : (pulse.data?.popular ?? [])} />
+      <section className="journey member-story">
+        <div>
+          <p className="eyebrow">09 / 会員 · THÀNH VIÊN</p>
+          <h2>Hẹn bạn lần sau.</h2>
+          <p>
+            Xem hạng thẻ, lưu công thức yêu thích và sưu tập những con dấu trong hộ chiếu ramen.
+          </p>
+          <Link to="/thanh-vien">Mở góc thành viên →</Link>
+        </div>
+        <div className="member-pass" aria-hidden="true">
+          <span>日　麺　心</span>
+          <strong>NHATLEE</strong>
+          <small>RAMEN HOUSE　 /　 THẺ MẪU</small>
+        </div>
+      </section>
+      <section id="farewell" className="farewell">
+        <div>
+          <small>09　/　またね</small>
+          <h2>Hẹn bạn bên quầy.</h2>
+          <p>{c?.address}</p>
+          <p>{c?.hours}</p>
+          <div className="actions">
+            <Link className="button" to="/dat-ban">
+              Đặt bàn
             </Link>
+            <Link to="/mang-di">Mang đi</Link>
+            <Link to="/tu-tao-ramen">Tạo ramen</Link>
           </div>
-          <div className="omakase-detail">
-            <span>お任せ</span>
-            <p>
-              {c ? `${money(c.omakasePrice)} / khách` : 'Khám phá trải nghiệm tại quầy'}
-              <br />
-              {c?.omakaseDuration ?? 90} phút bên quầy
-            </p>
-          </div>
-        </section>
-      </Reveal>
-      <Reveal>
-        <section className="section visit-intro">
-          <p className="eyebrow">CHÚNG MÌNH HẸN NHAU NHÉ</p>
-          <h2>
-            Để dành một buổi tối
-            <br />
-            cho những điều giản dị.
-          </h2>
-          <Link className="button" to="/dat-ban">
-            Đặt bàn tại NhatLee
-          </Link>
-          {c?.isDemo && (
-            <p className="small muted">Website đang sử dụng nội dung, giá và công thức minh họa.</p>
-          )}
-          <div className="visit-shortcuts">
-            <Link to="/ghe-quan">Địa chỉ & giờ mở cửa</Link>
-            <Link to="/tra-cuu-dat-ban">Tra cứu lịch hẹn</Link>
-          </div>
-          {content.error && (
-            <p className="small muted">
-              Thông tin nhà hàng chưa tải được.{' '}
-              <button className="text-link" onClick={() => void content.reload()}>
-                Thử lại
-              </button>
-            </p>
-          )}
-        </section>
-      </Reveal>
+        </div>
+        <img alt="NhatLee" loading="lazy" src="/brand/nhatlee-192.png" />
+        <div className="street-fall" aria-hidden="true">
+          {Array.from({ length: 15 }, (_, i) => (
+            <i key={i} style={{ left: ((i * 37) % 100) + '%', animationDelay: -i * 0.71 + 's' }} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

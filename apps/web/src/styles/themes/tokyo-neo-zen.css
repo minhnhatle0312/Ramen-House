@@ -1,0 +1,171 @@
+/* R2-10 · Shared typography and materials. */
+:root {
+  --title-face: 'Cormorant Garamond Variable', 'Be Vietnam Pro', serif;
+  --jp-face: 'Noto Serif JP Variable', serif;
+  --number-face: 'JetBrains Mono Variable', monospace;
+}
+.workspace {
+  --font-body: 'Inter Variable', 'Be Vietnam Pro', sans-serif;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.workspace .metric strong, .workspace td:is(:last-child, [data-numeric]),
+.receipt, .public-site .dish-card-body .row > strong {
+  font-family: var(--number-face);
+  font-variant-numeric: tabular-nums;
+}
+.public-site [lang='ja'], .public-site .vertical-ja, .public-site .tiny-seal,
+.dining-sample [lang='ja'] {
+  font-family: var(--jp-face);
+}
+.public-site :is(.section-heading, .craft-copy, .visit-intro, .omakase-band) h2,
+.public-site .restaurant-banner h1, .dining-sample strong {
+  font-family: var(--title-face);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+@media screen {
+  .workspace, .public-site .inner-pages {
+    background: var(--bg);
+  }
+  .public-site .public-header, .public-site .public-footer, .workspace .sidebar,
+  .workspace .workspace-header, .public-site .restaurant-banner, .login-story {
+    background:
+      linear-gradient(115deg, color-mix(in srgb, var(--night) 93%, transparent), var(--night) 72%),
+      url(/brand/seigaiha.svg);
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    color: #f6f1e7;
+  }
+  .public-site .public-header nav.is-open {
+    background-color: var(--night);
+  }
+  .public-site .public-header nav a small, .public-site .banner-copy p,
+  .public-site .cinematic-hero .editorial-copy h1 :is(span, em) {
+    color: var(--glow);
+  }
+  .public-site .cinematic-hero, .public-site .omakase-band, .dining-sample {
+    background:
+      radial-gradient(ellipse at 74% 32%, color-mix(in srgb, var(--glow) 13%, transparent), transparent 54%),
+      var(--night);
+    color: #f6f1e7;
+  }
+  .public-site .cinematic-hero .hero-selector, .public-site .cinematic-hero .food-stage,
+  .public-site .scene-view-picker {
+    background: color-mix(in srgb, var(--night) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .public-site .cinematic-hero .hero-selector button:is(:hover, [aria-pressed='true']) {
+    background: color-mix(in srgb, var(--night) 82%, var(--glow));
+  }
+  .public-site .cinematic-hero .hero-selector button strong,
+  .public-site .scene-view-picker button[aria-pressed='true'] {
+    color: var(--glow);
+  }
+  .public-site .scene-view-picker button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--glow) 13%, var(--night));
+  }
+  .public-site .cinematic-hero .editorial-copy .button:not(.outline),
+  .public-site .public-header > .button, .public-site .button:not(.outline, .ghost),
+  .public-site .brand-strip, .public-site .tiny-seal, .public-site .scene-view-picker .greet,
+  .workspace-content .button:not(.outline, .ghost, .danger), .login-page .button:not(.outline) {
+    background: var(--action);
+    color: white;
+    border-color: transparent;
+  }
+  .public-site .button, .workspace-content .button {
+    border-radius: 10px;
+  }
+  .public-site .inner-pages .button.outline, .public-site .inner-pages .button.ghost {
+    color: var(--text);
+    border-color: var(--border);
+    background: var(--surface);
+  }
+  .inner-pages .metrics strong, .inner-pages .section .eyebrow, .workspace-content .eyebrow,
+  .public-site .dish-card .eyebrow, .public-site .text-link, .public-site .craft-notes span {
+    color: var(--accent-text);
+  }
+  .public-site .inner-pages :is(.metrics, .card, .dish-card, .filters, .narrow form),
+  .home-experience .dish-card, .workspace-content :is(.card, .metric, .filters) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 7px 22px #090b0d08;
+  }
+  .public-site .compare-check, :is(.public-site, .workspace) :is(.tabs, .menu-category-tabs, .taste-filters) {
+    background: var(--secondary);
+  }
+  .public-site .compare-check:has(:checked),
+  .public-site .dish-detail .check:has(input:checked) {
+    background: var(--serving);
+    box-shadow: inset 0 0 0 1px var(--jade);
+  }
+  .public-site .banner-copy .eyebrow span {
+    background: var(--action);
+    color: white;
+  }
+  :is(.public-site, .workspace) :is(.tabs, .menu-category-tabs, .taste-filters)
+    button:is(.active, [aria-pressed='true']) {
+    color: #f6f1e7;
+    background: var(--night);
+    box-shadow: inset 0 -3px var(--gold);
+  }
+  :is(.workspace-content, .public-site) :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+}
+
+/* Published appearance and scheduled events in the content editor. */
+.dining-editor {
+  min-inline-size: 0;
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 24px);
+}
+.dining-editor legend {
+  padding-inline: 8px;
+  font-weight: 700;
+}
+.dining-options, .dining-event {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr));
+  margin-block: 14px 24px;
+}
+.dining-options button {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  text-align: left;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: linear-gradient(120deg, var(--bg) 76%, var(--secondary) 76%);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 14px;
+}
+.dining-options svg { color: var(--accent-text); }
+.dining-options button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dining-event { align-items: end; }
+.dining-event label { margin: 0; min-width: 0; }
+.dining-event input { min-width: 0; }
+.dining-editor h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.dining-sample {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  border-radius: 12px;
+  margin-top: 14px;
+  border-inline-start: 5px solid var(--accent);
+}
+.dining-sample strong { font-size: clamp(1.8rem, 4vw, 3rem); }
+.dining-sample span { color: var(--glow); letter-spacing: 0.18em; }

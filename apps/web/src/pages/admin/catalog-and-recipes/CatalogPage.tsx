@@ -4,6 +4,7 @@ import { api, post, money } from '../../../services/api/client';
 import type { MenuData, Dish } from '../../../services/api/types';
 import type { Ingredient } from '../../kitchen/stock/StockPage';
 import { Feedback } from '../../../components/feedback/Feedback';
+import { brothSuggestions, extraBroth, extraNoodles, toppingSuggestions } from '@nhatlee/contracts';
 const empty = {
   categoryId: '',
   code: '',
@@ -13,6 +14,7 @@ const empty = {
   description: '',
   story: '',
   price: 0,
+  preparationMinutes: 10,
   broth: '',
   spicy: 0,
   richness: 1,
@@ -23,6 +25,9 @@ const empty = {
   media: [] as { url: string; alt: string }[],
 };
 export function CatalogPage() {
+  const [optionDish, setOptionDish] = useState('');
+  const [optionName, setOptionName] = useState('');
+  const [optionPrice, setOptionPrice] = useState(0);
   const r = useResource<MenuData>('/menu'),
     stock = useResource<{ ingredients: Ingredient[] }>('/inventory'),
     recipes = useResource<{
@@ -57,6 +62,7 @@ export function CatalogPage() {
       description: d.description,
       story: d.story,
       price: Number(d.price),
+      preparationMinutes: d.preparation_minutes ?? 10,
       broth: d.broth,
       spicy: d.spicy,
       richness: d.richness,
@@ -95,7 +101,15 @@ export function CatalogPage() {
           onSubmit={(e) => {
             e.preventDefault();
             void a.run(async () => {
-              const body = { ...form, media: photo ? [{ url: photo, alt: form.name }] : [] };
+              const body = {
+                ...form,
+                media: photo
+                  ? [
+                      form.media[0]?.url === photo ? form.media[0] : { url: photo, alt: form.name },
+                      ...form.media.slice(1),
+                    ]
+                  : form.media.slice(1),
+              };
               await api(editing ? '/menu/dishes/' + editing : '/menu/dishes', {
                 method: editing ? 'PUT' : 'POST',
                 body: JSON.stringify(body),
@@ -136,11 +150,17 @@ export function CatalogPage() {
                 }
                 <input
                   required={['code', 'slug', 'name'].includes(field)}
+                  list={field === 'broth' ? 'broth-suggestions' : undefined}
                   value={form[field]}
                   onChange={(e) => setForm({ ...form, [field]: e.target.value })}
                 />
               </label>
             ))}
+            <datalist id="broth-suggestions">
+              {brothSuggestions.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             <label>
               Giá cơ bản
               <input
@@ -149,6 +169,17 @@ export function CatalogPage() {
                 required
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              Thời gian chuẩn bị dự kiến (phút)
+              <input
+                type="number"
+                required
+                min={1}
+                max={1440}
+                value={form.preparationMinutes}
+                onChange={(e) => setForm({ ...form, preparationMinutes: Number(e.target.value) })}
               />
             </label>
             <label>
@@ -184,10 +215,20 @@ export function CatalogPage() {
             />
           </label>
           <label>
-            Giới thiệu công thức công khai
+            Thành phần và công thức công khai
             <textarea
+              placeholder="Liệt kê nguyên liệu khách cần biết. Không nhập định mức nội bộ."
+              maxLength={2000}
               value={form.publicRecipe}
               onChange={(e) => setForm({ ...form, publicRecipe: e.target.value })}
+            />
+          </label>
+          <label>
+            Câu chuyện món ăn
+            <textarea
+              maxLength={4000}
+              value={form.story}
+              onChange={(e) => setForm({ ...form, story: e.target.value })}
             />
           </label>
           <div className="actions">
@@ -279,6 +320,83 @@ export function CatalogPage() {
         onSubmit={(e) => {
           e.preventDefault();
           void a.run(async () => {
+            const name = optionName.trim();
+            if (
+              r.data?.dishes
+                .find((d) => d.id === optionDish)
+                ?.options.some((o) => o.name.trim().toLowerCase() === name.toLowerCase())
+            )
+              throw new Error('Món này đã có phần thêm cùng tên.');
+            const { option } = await post<{ option: { id: string } }>(
+              '/menu/dishes/' + optionDish + '/options',
+              { name, price: optionPrice },
+            );
+            setOptionName('');
+            setOptionPrice(0);
+            await r.reload();
+            setTarget('option:' + option.id);
+          }, 'Đã thêm tùy chọn. Hãy tạo định lượng để bếp có thể bán.');
+        }}
+      >
+        <h2>Thêm topping và nâng cỡ ramen</h2>
+        <p>
+          Chọn “Thêm mì” cho phần lớn hoặc “Thêm nước dùng” cho nhiều nước dùng. Giá và định lượng
+          áp dụng riêng cho từng món.
+        </p>
+        <div className="form-grid">
+          <label>
+            Món nền
+            <select required value={optionDish} onChange={(e) => setOptionDish(e.target.value)}>
+              <option value="">Chọn món</option>
+              {r.data?.dishes.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Tên phần thêm
+            <input
+              required
+              minLength={2}
+              maxLength={100}
+              list="ramen-extras"
+              value={optionName}
+              onChange={(e) => setOptionName(e.target.value)}
+            />
+            <datalist id="ramen-extras">
+              {[extraNoodles, extraBroth, ...toppingSuggestions].map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </label>
+          <label>
+            Giá phần thêm (đ)
+            <input
+              required
+              type="number"
+              min={0}
+              value={optionPrice}
+              onChange={(e) => setOptionPrice(Number(e.target.value))}
+            />
+          </label>
+        </div>
+        <button
+          className="button"
+          disabled={a.busy || !!recipeLines.length || !!instructions.trim()}
+        >
+          Tạo phần thêm
+        </button>
+        {(!!recipeLines.length || !!instructions.trim()) && (
+          <p>Hoàn tất công thức đang nhập trước khi tạo phần thêm.</p>
+        )}
+      </form>
+      <form
+        className="card"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void a.run(async () => {
             await post('/recipes', {
               dishId: target.startsWith('dish:') ? target.slice(5) : null,
               optionId: target.startsWith('option:') ? target.slice(7) : null,
@@ -286,6 +404,7 @@ export function CatalogPage() {
               lines: recipeLines,
             });
             setRecipeLines([]);
+            setInstructions('');
             await recipes.reload();
             await r.reload();
           }, 'Đã tạo phiên bản công thức mới. Đơn cũ giữ nguyên công thức đã chốt.');

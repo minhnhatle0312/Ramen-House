@@ -1,0 +1,7 @@
+.platform-template/
+.dart_tool/
+build/
+.flutter-plugins*
+android/local.properties
+ios/Pods/
+ios/Flutter/Generated.xcconfig

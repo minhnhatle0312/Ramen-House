@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -208,7 +208,7 @@ export function createRestaurantScene() {
   const lanterns: THREE.Group[] = [];
   for (const [x, y] of [
     [-3.35, 3.25],
-    [0, 3.9],
+    [-1.48, 3.68],
     [3.35, 3.25],
   ]) {
     const g = new THREE.Group();
@@ -306,7 +306,70 @@ export function createRestaurantScene() {
     object.quaternion.setFromUnitVectors(up, unit.copy(direction).normalize());
     object.scale.set(r, direction.length(), r);
   }
-  function person(x: number, z: number, shirt: THREE.Material, isChef: boolean, phase: number) {
+  const sleeve = new THREE.CylinderGeometry(0.87, 1.09, 1, 16);
+  const tapered = new THREE.CylinderGeometry(0.74, 1.12, 1, 16);
+  // One mesh per hand, with a curved grip and a separate thumb silhouette.
+  function grip(sign: number, open = false) {
+    const pieces: THREE.BufferGeometry[] = [sphere.clone().scale(0.067, 0.085, 0.06)];
+    for (let i = 0; i < 4; i++) {
+      const finger = capsule.clone().scale(0.019, 0.045 - i * 0.003, 0.02);
+      if (open) {
+        const spread = sign * (i - 1.5);
+        finger.rotateZ(-spread * 0.16).translate(spread * 0.041, 0.104 - i * 0.005, 0);
+      } else {
+        finger.rotateZ(sign * 1.32).translate(-sign * 0.018, 0.056 - i * 0.034, 0.045);
+      }
+      pieces.push(finger);
+    }
+    pieces.push(
+      capsule
+        .clone()
+        .scale(0.03, 0.048, 0.03)
+        .rotateZ(sign * (open ? 1.03 : 0.57))
+        .translate(-sign * (open ? 0.078 : 0.052), 0.025, 0.008),
+    );
+    const result = mergeGeometries(pieces);
+    pieces.forEach((g) => g.dispose());
+    return result;
+  }
+  const hands = [grip(-1), grip(1)];
+  // Matching topology lets the guests uncurl their fingers without extra draws.
+  const wavingHand = hands[0]!.clone();
+  const palm = grip(-1, true);
+  for (const attribute of ['position', 'normal'] as const) {
+    wavingHand.morphAttributes[attribute] = [palm.getAttribute(attribute) as THREE.BufferAttribute];
+  }
+  // Rigid details follow their parent transform with one draw per material.
+  function batchDetails(group: THREE.Group, moving: THREE.Mesh[] = []) {
+    const sets = new Map<THREE.Material, THREE.Mesh[]>();
+    for (const child of group.children) {
+      if (!(child instanceof THREE.Mesh) || moving.includes(child)) continue;
+      const parts = sets.get(child.material) ?? [];
+      parts.push(child);
+      sets.set(child.material, parts);
+    }
+    for (const [mat, parts] of sets) {
+      if (parts.length < 2) continue;
+      const pieces = parts.map((part) => {
+        part.updateMatrix();
+        return (
+          part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone()
+        ).applyMatrix4(part.matrix);
+      });
+      mesh(mergeGeometries(pieces), mat, group, 0, 0, 0);
+      group.remove(...parts);
+      pieces.forEach((piece) => piece.dispose());
+    }
+  }
+  lanterns.forEach((lantern) => batchDetails(lantern));
+  function person(
+    x: number,
+    z: number,
+    shirt: THREE.Material,
+    isChef: boolean,
+    phase: number,
+    role: 'cook' | 'roll' | 'serve' = 'cook',
+  ) {
     const root = new THREE.Group();
     root.position.set(x, isChef ? 0.08 : 0.3, z);
     scene.add(root);
@@ -352,16 +415,27 @@ export function createRestaurantScene() {
         lock.rotation.z = -0.4;
       }
       if (phase > 3) {
-        ball(head, hair, 0.1, 0.06, -0.25, 0.19, 0.2, 0.13);
+        ball(head, hair, 0.17, 0.26, -0.18, 0.19, 0.18, 0.13);
         ball(head, gold, 0.28, -0.08, 0.02, 0.024, 0.03, 0.025);
       }
       const collar = box(body, cream, 0, 1.73, 0.15, 0.2, 0.035, 0.12);
       collar.rotation.x = 0.25;
     }
+    batchDetails(head, eyes);
+    batchDetails(body);
     const arms = [-1, 1].map((sign) => {
-      const upper = mesh(cylinder, shirt, body, 0, 0, 0),
-        lower = mesh(cylinder, skin, body, 0, 0, 0),
-        hand = ball(body, skin, 0, 0, 0, 0.085);
+      ball(body, shirt, sign * 0.3, 1.65, 0, 0.115);
+      const cuff = mesh(cylinder, cream, body, 0, 0, 0);
+      const upper = mesh(sleeve, shirt, body, 0, 0, 0),
+        lower = mesh(tapered, skin, body, 0, 0, 0),
+        hand = mesh(
+          !isChef && sign < 0 ? wavingHand : hands[sign < 0 ? 0 : 1]!,
+          skin,
+          body,
+          0,
+          0,
+          0,
+        );
       const shoulder = new THREE.Vector3(sign * 0.32, 1.65, 0),
         elbow = new THREE.Vector3(),
         target = new THREE.Vector3();
@@ -369,13 +443,15 @@ export function createRestaurantScene() {
         bend = new THREE.Vector3(),
         mid = new THREE.Vector3();
       const joint = ball(body, skin, 0, 0, 0, 0.069);
-      return { upper, lower, hand, joint, shoulder, elbow, target, axis, bend, mid, sign };
+      return { cuff, upper, lower, hand, joint, shoulder, elbow, target, axis, bend, mid, sign };
     });
     const legs = [-1, 1].map((sign) => {
       const thigh = mesh(cylinder, ink, root, 0, 0, 0),
-        shin = mesh(cylinder, ink, root, 0, 0, 0),
+        shin = mesh(tapered, ink, root, 0, 0, 0),
         foot = ball(root, hair, sign * 0.18, 0.1, 0.1, 0.13, 0.09, 0.23);
       return {
+        joint: ball(root, ink, 0, 0, 0, 0.112),
+        sole: ball(root, cream, 0, 0, 0, 0.133, 0.042, 0.225),
         thigh,
         shin,
         foot,
@@ -386,10 +462,12 @@ export function createRestaurantScene() {
       };
     });
     const sticks = new THREE.Group();
-    body.add(sticks);
-    for (const offset of [-0.035, 0.035]) {
-      const chopstick = rod(sticks, edge, offset, 0, 0.13, 0.012, 0.5);
-      chopstick.rotation.x = Math.PI / 2 - 0.22;
+    if (!isChef) {
+      body.add(sticks);
+      for (const offset of [-0.028, 0.028]) {
+        const chopstick = rod(sticks, edge, 0, offset, 0.055, 0.012, 0.5);
+        chopstick.rotation.x = Math.PI / 2 + offset * 2.7;
+      }
     }
     const strandGeometry = new THREE.BufferGeometry();
     strandGeometry.setAttribute(
@@ -407,30 +485,124 @@ export function createRestaurantScene() {
     strands.frustumCulled = false;
     const a = new THREE.Vector3(),
       b = new THREE.Vector3();
-    function update(time: number) {
-      const t = time + phase,
-        lift = (1 - Math.cos(t * (isChef ? 0.72 : 0.9))) / 2;
-      body.rotation.y = Math.sin(t * 0.5) * 0.055;
-      body.rotation.z = Math.sin(t * 0.72) * 0.025;
-      const blink = Math.exp(-((((t % 5.2) - 4.7) / 0.085) ** 2));
+    const inverse = new THREE.Matrix4();
+    const bowlPoint = new THREE.Vector3();
+    const tool = new THREE.Group();
+    if (role !== 'cook') {
+      body.add(tool);
+      if (role === 'roll') {
+        rod(tool, edge, 0, 0, 0, 0.06, 0.78).rotation.z = Math.PI / 2;
+        rod(tool, walnut, 0, 0, 0, 0.029, 0.93).rotation.z = Math.PI / 2;
+      } else {
+        box(tool, walnut, 0, 0.012, 0, 0.79, 0.041, 0.58);
+        const order = bowl(tool, 0, 0.04, 0, 0.8);
+        batchDetails(order);
+      }
+    }
+    const ladle = new THREE.Group();
+    if (isChef) {
+      body.add(ladle);
+      rod(ladle, walnut, 0, -0.145, 0, 0.018, 0.4);
+      ball(ladle, gold, 0, -0.34, 0, 0.083, 0.045, 0.083);
+    }
+    let previousTime = -1,
+      stir = 0,
+      weary = 0,
+      listen = 0,
+      look = 0;
+    function update(time: number, sinceGreeting: number, gaze = 0, action = 'auto') {
+      const dt = time - previousTime;
+      previousTime = time;
+      const weight = dt > 0 && dt < 0.4 ? 1 - Math.exp(-dt * 5.5) : 1;
+      look += (gaze - look) * weight;
+      const t = time + phase;
+      const cycle =
+        t * (isChef ? 1.31 : phase > 3 ? 1.09 : 0.92) +
+        0.28 * Math.sin(t * 0.58) +
+        0.09 * Math.sin(t * 1.21);
+      const lift = (1 - Math.cos(cycle)) * 0.5;
+      const targetStir =
+        isChef && role === 'cook'
+          ? action === 'stir'
+            ? 1
+            : action === 'auto'
+              ? THREE.MathUtils.smootherstep(Math.sin(t * 0.32), 0.42, 0.92)
+              : 0
+          : 0;
+      stir += (targetStir - stir) * weight;
+      weary += ((action === 'tired' ? 1 : 0) - weary) * weight;
+      listen += ((action === 'listen' ? 1 : 0) - listen) * weight;
+      const beat = Math.sin(cycle * 2);
+      const age = sinceGreeting - phase * 0.105;
+      const hello =
+        THREE.MathUtils.smoothstep(age, 0, 0.4) * (1 - THREE.MathUtils.smoothstep(age, 1.55, 2.05));
+      const wave = Math.sin(age * 8) * hello;
+      const bite = isChef ? 0 : lift * (1 - hello) * (1 - listen);
+      const lean = isChef ? hello * 0.26 + weary * 0.19 + stir * 0.05 : bite * 0.046;
+      body.rotation.set(lean, Math.sin(t * 0.85) * 0.06 * (1 - hello), Math.sin(cycle) * 0.023);
+      // Pivot at the waist when bowing.
+      body.position.set(
+        isChef ? 0.052 * Math.sin(cycle) - stir * 0.32 : 0.018 * Math.sin(t),
+        1 - Math.cos(lean) + 0.012 * beat + 0.009 * Math.sin(t * 1.89),
+        -Math.sin(lean),
+      );
+      const blink = Math.exp(-((((t % 4.3) - 3.9) / 0.085) ** 2));
       eyes.forEach((eye) => {
-        eye.scale.y = 0.028 * (1 - 0.92 * blink);
+        eye.scale.y = 0.028 * (1 - 0.93 * Math.max(blink, isChef ? hello : 0));
       });
-      head.rotation.x = 0.12 + Math.sin(t * 0.72) * 0.09;
-      head.rotation.z = Math.sin(t * 0.5) * 0.045;
+      head.rotation.set(
+        0.19 + weary * 0.34 - 0.15 * lift + 0.07 * beat + hello * (isChef ? 0.24 : -0.2),
+        ((isChef ? look * 0.42 : 0) +
+          0.15 * Math.sin(t * 1.28) +
+          (isChef ? 0 : -Math.sign(x) * 0.16)) *
+          (1 - hello),
+        0.052 * Math.sin(cycle) + wave * 0.055,
+      );
+      if (role === 'serve') {
+        const turn = 0.5 + 0.5 * Math.sin(t * 0.96);
+        root.rotation.y = 0.18 + 0.45 * turn;
+        root.position.x = x + 0.095 * turn;
+        tool.position.set(0, 1.65 + 0.045 * Math.sin(t * 1.92), 0.37 + 0.22 * turn);
+        head.rotation.y = 0.22 * turn + 0.09 * Math.sin(t * 1.7);
+      } else if (role === 'roll') {
+        tool.position.set(0, 1.49 + 0.018 * Math.cos(t * 4.8), 0.44 + 0.135 * Math.sin(t * 2.4));
+        head.rotation.x = 0.35 + 0.04 * Math.sin(t * 2.4);
+      }
       for (const arm of arms) {
         if (isChef)
           arm.target.set(
-            arm.sign * (0.25 + lift * 0.48),
-            1.53 + lift * 0.53,
-            0.58 + Math.sin(t * 0.72) * 0.06,
+            arm.sign * (0.22 + lift * 0.47),
+            1.69 + lift * 0.42 + 0.06 * beat + arm.sign * 0.06 * Math.sin(cycle),
+            0.55 - 0.12 * hello,
           );
-        else
+        else if (arm.sign < 0)
           arm.target.set(
-            arm.sign < 0 ? -0.28 : 0.15,
-            arm.sign < 0 ? 1.18 : 1.25 + lift * 0.57,
-            arm.sign < 0 ? 0.55 : 0.64 - lift * 0.32,
+            -0.25 - 0.29 * hello + 0.114 * wave,
+            1.19 + 0.87 * hello + 0.02 * beat,
+            0.6 - 0.35 * hello,
           );
+        else arm.target.set(0.31 + 0.06 * Math.sin(cycle), 1.4 + bite * 0.52, 0.58 - 0.23 * bite);
+        if (isChef) {
+          const reach = arm.sign < 0;
+          arm.target.x = THREE.MathUtils.lerp(
+            arm.target.x,
+            reach ? -0.58 + 0.11 * Math.cos(t * 2) : 0.26,
+            stir,
+          );
+          arm.target.y = THREE.MathUtils.lerp(
+            arm.target.y,
+            reach ? 2 + 0.04 * Math.sin(t * 1.2) : 1.54,
+            stir,
+          );
+          arm.target.z = THREE.MathUtils.lerp(
+            arm.target.z,
+            reach ? 0.44 + 0.11 * Math.sin(t * 2) : 0.52,
+            stir,
+          );
+          arm.target.y = THREE.MathUtils.lerp(arm.target.y, 1.36 + 0.023 * beat, weary);
+          arm.target.x *= 1 - weary * 0.5;
+        }
+        if (role !== 'cook') arm.target.set(arm.sign * 0.36, tool.position.y, tool.position.z);
         // Two-bone IK: fixed-length upper/lower arms, continuous elbow pole.
         arm.axis.subVectors(arm.target, arm.shoulder);
         const length = Math.min(arm.axis.length(), 0.73);
@@ -442,30 +614,60 @@ export function createRestaurantScene() {
         arm.elbow
           .copy(arm.mid)
           .addScaledVector(arm.bend, Math.sqrt(Math.max(0, 0.375 ** 2 - (length * 0.5) ** 2)));
-        segment(arm.upper, arm.shoulder, arm.elbow, 0.095);
-        segment(arm.lower, arm.elbow, arm.target, 0.065);
+        segment(arm.upper, arm.shoulder, arm.elbow, 0.114);
+        arm.cuff.position.copy(arm.shoulder).lerp(arm.elbow, 0.88);
+        arm.cuff.quaternion.copy(arm.upper.quaternion);
+        arm.cuff.scale.set(0.109, 0.076, 0.109);
+        const spread = arm.hand.morphTargetInfluences;
+        if (spread) spread[0] = hello;
+        arm.hand.rotation.set(
+          0.2 * beat,
+          arm.sign * 0.45 * (spread ? 1 - hello : 1),
+          arm.sign * (0.3 + 0.32 * lift) * (spread ? 1 - hello : 1) + (spread ? wave * 0.52 : 0),
+        );
+        segment(arm.lower, arm.elbow, arm.target, 0.071);
         arm.hand.position.copy(arm.target);
         arm.joint.position.copy(arm.elbow);
       }
-      sticks.position.copy(arms[1]!.target);
-      sticks.rotation.z = Math.sin(t * 0.72) * 0.07;
-      for (const leg of legs) {
-        const sway = isChef ? Math.sin(t * 0.72) * 0.025 : Math.sin(t * 0.7 + leg.sign) * 0.02;
-        leg.hip.set(leg.sign * 0.17, 0.99, 0);
-        leg.knee.set(leg.sign * 0.18, 0.55, isChef ? sway : 0.33);
-        leg.ankle.set(leg.sign * 0.18, 0.15, isChef ? 0.02 : 0.32);
-        segment(leg.thigh, leg.hip, leg.knee, 0.115);
-        segment(leg.shin, leg.knee, leg.ankle, 0.095);
-        leg.foot.position.z = leg.ankle.z + 0.08;
+      if (isChef) {
+        ladle.position.copy(arms[0]!.target);
+        ladle.scale.setScalar(stir);
+        ladle.rotation.z = 0.15 * Math.sin(t * 2);
+        ladle.visible = stir > 0.01;
+        strands.visible = stir < 0.98 && !weary;
+        strandMaterial.opacity = 0.9 * (1 - stir);
       }
+      if (role !== 'cook') strands.visible = false;
+      sticks.position.copy(arms[1]!.target);
+      sticks.rotation.order = 'YXZ';
+      sticks.rotation.set(0.65 * (1 - bite), -1.12 - 0.45 * bite, 0);
+      for (const leg of legs) {
+        const swing = Math.sin(t * (phase > 3 ? 3.1 : 2.35) + leg.sign * 1.57);
+        leg.hip.set(leg.sign * 0.17 + body.position.x, 0.99 + body.position.y, 0);
+        leg.knee.set(leg.sign * 0.18, 0.57, isChef ? 0.09 + 0.05 * beat : 0.39);
+        leg.joint.position.copy(leg.knee);
+        leg.ankle.set(leg.sign * 0.18, 0.15, isChef ? 0.02 : 0.34 + 0.14 * swing);
+        if (!isChef) leg.ankle.y += 0.03 * swing * swing;
+        segment(leg.thigh, leg.hip, leg.knee, 0.114);
+        segment(leg.shin, leg.knee, leg.ankle, 0.103);
+        leg.foot.position.copy(leg.ankle);
+        leg.foot.position.y -= 0.05;
+        leg.foot.position.z += 0.08;
+        leg.foot.rotation.x = isChef ? 0 : -0.18 * swing;
+        leg.sole.position.copy(leg.foot.position);
+        leg.sole.position.y -= 0.055;
+        leg.sole.rotation.copy(leg.foot.rotation);
+      }
+      if (role !== 'cook') return;
       const positions = strandGeometry.getAttribute('position') as THREE.BufferAttribute;
       if (isChef) {
         a.copy(arms[0]!.target);
         b.copy(arms[1]!.target);
       } else {
-        a.copy(arms[1]!.target);
-        a.z += 0.18;
-        b.set(0.1, 1.18, 0.72);
+        a.set(0, 0, 0.3).applyQuaternion(sticks.quaternion).add(sticks.position);
+        bowlPoint.set(0.1, 1.2, 0.72);
+        body.updateMatrix();
+        b.copy(bowlPoint).applyMatrix4(inverse.copy(body.matrix).invert());
       }
       let index = 0;
       for (let n = 0; n < 8; n++)
@@ -476,7 +678,7 @@ export function createRestaurantScene() {
               index++,
               THREE.MathUtils.lerp(a.x, b.x, u) + (!isChef ? Math.sin(u * 7 + t) * 0.015 : 0),
               THREE.MathUtils.lerp(a.y, b.y, u) -
-                Math.sin(u * Math.PI) * (isChef ? 0.22 + lift * 0.15 : 0.045),
+                Math.sin(u * Math.PI) * (isChef ? 0.17 + lift * 0.14 + 0.035 * beat : 0.045),
               THREE.MathUtils.lerp(a.z, b.z, u) + n * 0.009,
             );
           }
@@ -486,15 +688,23 @@ export function createRestaurantScene() {
     return { update, root };
   }
   const chef = person(0, -0.4, cream, true, 0);
+  const helpers = [
+    person(-1.61, -0.53, material('#657675'), true, 2.1, 'roll'),
+    person(1.37, -0.44, material('#38496b'), true, 5.3, 'serve'),
+  ];
+  const board = new THREE.Group();
+  scene.add(board);
+  box(board, oak, -1.61, 1.422, -0.035, 0.81, 0.05, 0.64);
+  ball(board, noodle, -1.61, 1.45, -0.035, 0.35, 0.049, 0.28);
   const guests = [
     person(-2.65, 0.5, material('#81998d'), false, 1.5),
     person(2.65, 0.5, material('#cf835e'), false, 4.2),
   ];
   for (const x of [-2.65, 2.65]) {
-    rod(scene, walnut, x, 0.45, 0.45, 0.055, 0.85);
-    rod(scene, red, x, 0.85, 0.45, 0.3, 0.13);
+    rod(scene, walnut, x, 0.55, 0.45, 0.055, 1.1);
+    rod(scene, red, x, 1.12, 0.45, 0.3, 0.13);
     for (const dx of [-0.2, 0.2])
-      for (const dz of [-0.2, 0.2]) box(scene, walnut, x + dx, 0.43, 0.45 + dz, 0.05, 0.8, 0.05);
+      for (const dz of [-0.2, 0.2]) box(scene, walnut, x + dx, 0.55, 0.45 + dz, 0.05, 1.1, 0.05);
     rod(scene, walnut, x, 0.62, 1.35, 0.07, 1.24);
     rod(scene, oak, x, 1.25, 1.35, 0.68, 0.12);
     bowl(scene, x + 0.1, 1.32, 1.22, 0.85);
@@ -512,19 +722,35 @@ export function createRestaurantScene() {
     puff.castShadow = false;
     return { puff, mat, index: i };
   });
-  function update(time: number) {
-    chef.update(time);
-    guests.forEach((g) => g.update(time));
+  function update(
+    time: number,
+    sinceGreeting = 10,
+    gaze = 0,
+    action = 'auto',
+    visitors = 2,
+    team = true,
+  ) {
+    chef.update(time, sinceGreeting, gaze, action);
+    board.visible = team;
+    helpers.forEach((helper, i) => {
+      helper.root.visible = team;
+      if (team) helper.update(time, 10, gaze * 0.4, i ? 'serve' : 'roll');
+    });
+    guests.forEach((g, i) => {
+      g.root.visible = i < visitors;
+      if (g.root.visible) g.update(time, sinceGreeting, gaze, action);
+    });
     lanterns.forEach((lantern, i) => {
-      lantern.rotation.z = Math.sin(time * 0.45 + i) * 0.025;
+      lantern.rotation.z = Math.sin(time * 0.45 + i) * 0.025 + gaze * 0.04;
     });
     puffs.forEach(({ puff, mat, index }) => {
       const source = index % 3,
         life = (time * 0.2 + Math.floor(index / 3) / 6) % 1;
       const x = source === 0 ? -0.9 : source === 1 ? -2.55 : 2.75,
         z = source === 0 ? 0.15 : 1.22;
+      puff.visible = source <= visitors;
       puff.position.set(
-        x + Math.sin(time * 0.6 + index) * life * 0.12,
+        x + Math.sin(time * 0.6 + index) * life * 0.12 + gaze * life * 0.18,
         (source === 0 ? 1.78 : 1.55) + life * 0.85,
         z,
       );
@@ -536,6 +762,8 @@ export function createRestaurantScene() {
   // Batch static furniture by material: keep moving rigs/lanterns/steam independent.
   const dynamicRoots = new Set<THREE.Object3D>([
     chef.root,
+    board,
+    ...helpers.map((h) => h.root),
     ...guests.map((g) => g.root),
     ...lanterns,
     ...puffs.map((p) => p.puff),

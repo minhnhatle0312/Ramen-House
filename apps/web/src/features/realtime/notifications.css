@@ -1,0 +1,47 @@
+.workspace .live-inbox > button {
+  position: relative;
+  padding: 8px;
+  min-width: 42px;
+}
+.live-inbox > button span {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #a12c20;
+  color: white;
+  font-size: 12px;
+  border-radius: 1rem;
+  padding: 2px 6px;
+}
+.live-inbox dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  width: min(92vw, 32rem);
+  max-height: 80dvh;
+  margin: auto;
+  padding: 1.2rem;
+}
+.live-inbox dialog::backdrop {
+  background: #080d17a8;
+}
+.live-entry {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0.8rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.live-inbox dialog small {
+  display: block;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .workspace .workspace-header .user-info {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}

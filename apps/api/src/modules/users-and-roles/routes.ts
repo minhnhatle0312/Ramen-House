@@ -82,6 +82,15 @@ export function userRoutes(db: Database) {
         users.filter((user) => user.role_code === 'admin' && user.status === 'active').length <= 1
       )
         throw new AppError(409, 'LAST_ADMIN', 'Phải giữ ít nhất một quản trị viên hoạt động.');
+      if (target.role_code !== input.role) {
+        await tx.query(
+          'INSERT INTO staff_profiles(user_id) VALUES($1) ON CONFLICT(user_id) DO UPDATE SET version=staff_profiles.version+1',
+          [id],
+        );
+        await tx.query('DELETE FROM additional_roles WHERE user_id=$1', [id]);
+        await tx.query('DELETE FROM staff_access WHERE user_id=$1', [id]);
+        await tx.query('UPDATE staff_profiles SET version=version+1 WHERE user_id=$1', [id]);
+      }
       await tx.query('UPDATE users SET status=$1,role_code=$2,updated_at=now() WHERE id=$3', [
         input.status,
         input.role,
@@ -105,22 +114,47 @@ export function userRoutes(db: Database) {
   });
   router.post('/:id/reset-password', async (req, res) => {
     const id = z.uuid().parse(req.params.id);
-    const input = z.object({ password: passwordSchema, reason: z.string().trim().min(3).max(500) }).strict().parse(req.body);
+    const input = z
+      .object({ password: passwordSchema, reason: z.string().trim().min(3).max(500) })
+      .strict()
+      .parse(req.body);
     if (id === req.user.id)
-      throw new AppError(409, 'SELF_RESET_FORBIDDEN', 'Hãy dùng chức năng đổi mật khẩu trong hồ sơ của bạn.');
+      throw new AppError(
+        409,
+        'SELF_RESET_FORBIDDEN',
+        'Hãy dùng chức năng đổi mật khẩu trong hồ sơ của bạn.',
+      );
     const hash = await hashPassword(input.password);
     await db.transaction(async (tx) => {
-      const users = await tx.query('SELECT id,status,role_code FROM users WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [[id, req.user.id]]);
+      const users = await tx.query(
+        'SELECT id,status,role_code FROM users WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+        [[id, req.user.id]],
+      );
       const actor = users.find((user) => user.id === req.user.id);
       if (actor?.status !== 'active' || actor.role_code !== 'admin')
         throw new AppError(403, 'FORBIDDEN', 'Quyền quản trị đã thay đổi.');
-      if (!users.some((user) => user.id === id)) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy nhân viên.');
-      await tx.query('UPDATE users SET password_hash=$1,must_change_password=true,updated_at=now() WHERE id=$2', [hash, id]);
+      if (!users.some((user) => user.id === id))
+        throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy nhân viên.');
+      await tx.query(
+        'UPDATE users SET password_hash=$1,must_change_password=true,updated_at=now() WHERE id=$2',
+        [hash, id],
+      );
       await tx.query('DELETE FROM auth_sessions WHERE user_id=$1', [id]);
       // Never record the temporary password or its hash in the audit log.
-      await audit(tx, req.user, 'user.password_reset', 'user', id, { sessionsRevoked: true }, input.reason);
+      await audit(
+        tx,
+        req.user,
+        'user.password_reset',
+        'user',
+        id,
+        { sessionsRevoked: true },
+        input.reason,
+      );
     });
-    res.json({ message: 'Đã đặt lại mật khẩu và thu hồi các phiên đăng nhập. Nhân viên phải đổi mật khẩu khi đăng nhập lại.' });
+    res.json({
+      message:
+        'Đã đặt lại mật khẩu và thu hồi các phiên đăng nhập. Nhân viên phải đổi mật khẩu khi đăng nhập lại.',
+    });
   });
   return router;
 }

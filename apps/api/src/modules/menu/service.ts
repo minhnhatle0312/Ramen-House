@@ -39,9 +39,10 @@ export async function resolveRecipe(
   };
 }
 export async function availability(tx: Sql, recipe: ResolvedRecipe) {
-  const stock = await tx.query('SELECT id,on_hand,held FROM ingredients WHERE id=ANY($1::uuid[])', [
-    recipe.ingredients.map((i) => i.ingredientId),
-  ]);
+  const stock = await tx.query(
+    'SELECT id,on_hand,held FROM usable_inventory WHERE id=ANY($1::uuid[])',
+    [recipe.ingredients.map((i) => i.ingredientId)],
+  );
   return Math.max(
     0,
     Math.min(
@@ -105,6 +106,8 @@ export async function catalog(db: Sql, internal = false) {
     }
     dish.options = options;
     if (!internal) {
+      dish.limited = dish.available && portions <= 3;
+      dish.sale_capped = limits.some((limit) => limit.dish_id === dish.id);
       delete dish.lock_reason;
       delete dish.expected_return_at;
       delete dish.manual_lock;

@@ -1,0 +1,56 @@
+.ops {
+  display: grid;
+  gap: 1.35rem;
+}
+.ops-grid,
+.ops-stats,
+.ops-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 1rem;
+}
+.ops-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.ops-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
+.ops-card,
+.ops-stats > * {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.ops-stats strong {
+  font-size: 2rem;
+  color: var(--accent);
+  line-height: 1;
+}
+.ops h2,
+.ops h3,
+.ops p {
+  margin: 0;
+}
+.ops-card.ops-priority {
+  border-inline-start: 5px solid #df7339;
+}
+.ops-card .row span {
+  font-variant-numeric: tabular-nums;
+}
+.ops-card .actions {
+  flex-wrap: wrap;
+}
+.ops-card form input {
+  flex: 1;
+  min-width: 12rem;
+}
+.ops-card .check {
+  min-height: 42px;
+}

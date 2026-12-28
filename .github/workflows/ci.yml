@@ -1,0 +1,33 @@
+name: NhatLee CI
+on:
+  push:
+    branches: [main, master, dev, test]
+  pull_request:
+    branches: [main, master, dev, test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run build
+      - name: Check structure
+        if: vars.ENABLE_API_TESTS == 'true'
+        run: npm run check:structure
+      - name: API tests with isolated PGlite
+        if: vars.ENABLE_API_TESTS == 'true'
+        env:
+          NODE_ENV: test
+          DATABASE_DRIVER: pglite
+          PGLITE_DATA_DIR: memory://ci
+        run: npm test
